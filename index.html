@@ -1,0 +1,446 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Waretachi | Music</title>
+  <meta name="description" content="Music projects by Waretachi.">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;600;800&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --bg: #f3fbf5;
+      --surface: #ffffff;
+      --mint: #d9f5e3;
+      --green-100: #e6f8ec;
+      --green-300: #8fe0ae;
+      --green-400: #4cc97f;
+      --green-500: #2fb36a;
+      --green-700: #1c6b43;
+      --text: #14321f;
+      --muted: #4f6b5a;
+      --shadow: 0 10px 30px rgba(28, 107, 67, 0.12);
+      --radius: 18px;
+      --ease: cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+    html { scroll-behavior: smooth; }
+
+    body {
+      font-family: 'Outfit', system-ui, -apple-system, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.6;
+      overflow-x: hidden;
+    }
+
+    /* Floating background blobs */
+    .blobs { position: fixed; inset: 0; z-index: -1; overflow: hidden; pointer-events: none; }
+    .blob {
+      position: absolute;
+      border-radius: 50%;
+      filter: blur(70px);
+      opacity: 0.55;
+      animation: float 14s ease-in-out infinite;
+    }
+    .blob-1 { width: 420px; height: 420px; background: var(--green-300); top: -120px; left: -100px; }
+    .blob-2 { width: 360px; height: 360px; background: var(--mint); bottom: -100px; right: -80px; animation-delay: -5s; }
+    .blob-3 { width: 260px; height: 260px; background: var(--green-400); top: 45%; left: 55%; opacity: 0.25; animation-delay: -9s; }
+
+    @keyframes float {
+      0%, 100% { transform: translate(0, 0) scale(1); }
+      33% { transform: translate(40px, -30px) scale(1.05); }
+      66% { transform: translate(-30px, 25px) scale(0.95); }
+    }
+
+    /* Navigation */
+    nav {
+      position: fixed;
+      top: 0; left: 0; right: 0;
+      z-index: 100;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 18px 6%;
+      background: rgba(243, 251, 245, 0.7);
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+      border-bottom: 1px solid rgba(47, 179, 106, 0.12);
+      transition: padding 0.4s var(--ease), box-shadow 0.4s var(--ease);
+    }
+    nav.scrolled { padding: 12px 6%; box-shadow: var(--shadow); }
+    .logo { font-weight: 800; font-size: 1.3rem; color: var(--green-700); text-decoration: none; letter-spacing: -0.5px; }
+    .logo span { color: var(--green-500); }
+    .nav-links { display: flex; gap: 28px; list-style: none; }
+    .nav-links a {
+      color: var(--text);
+      text-decoration: none;
+      font-weight: 400;
+      position: relative;
+      padding: 4px 0;
+    }
+    .nav-links a::after {
+      content: '';
+      position: absolute;
+      left: 0; bottom: -2px;
+      width: 0; height: 2px;
+      background: var(--green-500);
+      border-radius: 2px;
+      transition: width 0.4s var(--ease);
+    }
+    .nav-links a:hover::after { width: 100%; }
+
+    /* Buttons */
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 14px 30px;
+      border-radius: 999px;
+      font-family: inherit;
+      font-size: 1rem;
+      font-weight: 600;
+      text-decoration: none;
+      border: none;
+      cursor: pointer;
+      transition: transform 0.35s var(--ease), box-shadow 0.35s var(--ease), background 0.35s ease;
+    }
+    .btn-primary {
+      background: linear-gradient(135deg, var(--green-400), var(--green-500));
+      color: #fff;
+      box-shadow: 0 6px 18px rgba(47, 179, 106, 0.3);
+    }
+    .btn-primary:hover {
+      transform: translateY(-4px);
+      box-shadow: 0 14px 30px rgba(47, 179, 106, 0.45);
+    }
+    .btn-outline {
+      background: transparent;
+      color: var(--green-700);
+      border: 2px solid var(--green-400);
+    }
+    .btn-outline:hover {
+      transform: translateY(-4px);
+      background: var(--green-100);
+      box-shadow: 0 10px 24px rgba(47, 179, 106, 0.2);
+    }
+    .btn:active { transform: translateY(1px) scale(0.97); transition-duration: 0.1s; }
+
+    /* Hero */
+    .hero {
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      align-items: center;
+      text-align: center;
+      padding: 120px 6% 80px;
+    }
+    .eyebrow {
+      display: inline-block;
+      padding: 6px 16px;
+      border-radius: 999px;
+      background: var(--mint);
+      color: var(--green-700);
+      font-size: 0.85rem;
+      font-weight: 600;
+      letter-spacing: 1px;
+      text-transform: uppercase;
+      margin-bottom: 24px;
+    }
+    .hero h1 {
+      font-size: clamp(3.5rem, 11vw, 8rem);
+      font-weight: 800;
+      letter-spacing: -3px;
+      line-height: 1;
+      background: linear-gradient(135deg, var(--green-700), var(--green-500));
+      -webkit-background-clip: text;
+      background-clip: text;
+      color: transparent;
+      margin-bottom: 20px;
+    }
+    .hero p.tagline {
+      font-size: clamp(1.1rem, 2.5vw, 1.4rem);
+      color: var(--muted);
+      max-width: 560px;
+      margin-bottom: 40px;
+      font-weight: 300;
+    }
+    .hero-buttons { display: flex; gap: 16px; flex-wrap: wrap; justify-content: center; }
+
+    /* Sections */
+    section { padding: 110px 6%; }
+    .section-header { text-align: center; margin-bottom: 60px; }
+    .section-header h2 {
+      font-size: clamp(2rem, 5vw, 3rem);
+      font-weight: 800;
+      color: var(--green-700);
+      letter-spacing: -1px;
+    }
+    .section-header p { color: var(--muted); margin-top: 10px; }
+
+    /* Project cards */
+    .projects-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(270px, 1fr));
+      gap: 28px;
+      max-width: 1100px;
+      margin: 0 auto;
+    }
+    .card {
+      background: var(--surface);
+      border-radius: var(--radius);
+      overflow: hidden;
+      box-shadow: var(--shadow);
+      border: 1px solid rgba(47, 179, 106, 0.1);
+      transition: transform 0.5s var(--ease), box-shadow 0.5s var(--ease);
+    }
+    .card:hover {
+      transform: translateY(-10px) scale(1.01);
+      box-shadow: 0 22px 44px rgba(28, 107, 67, 0.2);
+    }
+    .cover {
+      height: 200px;
+      background: linear-gradient(135deg, var(--green-300), var(--green-500));
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      position: relative;
+      overflow: hidden;
+    }
+    .cover::before {
+      content: '';
+      position: absolute;
+      width: 140%; height: 140%;
+      background: radial-gradient(circle, rgba(255,255,255,0.35) 0%, transparent 60%);
+      animation: shimmer 6s linear infinite;
+    }
+    @keyframes shimmer {
+      0% { transform: rotate(0deg); }
+      100% { transform: rotate(360deg); }
+    }
+    .cover-icon { font-size: 3.5rem; position: relative; z-index: 1; transition: transform 0.5s var(--ease); }
+    .card:hover .cover-icon { transform: scale(1.15) rotate(-6deg); }
+    .card-body { padding: 24px; }
+    .card-body .year { font-size: 0.8rem; color: var(--green-500); font-weight: 600; letter-spacing: 1px; text-transform: uppercase; }
+    .card-body h3 { font-size: 1.35rem; margin: 8px 0; color: var(--text); }
+    .card-body p { color: var(--muted); font-size: 0.95rem; margin-bottom: 18px; }
+    .card-link {
+      color: var(--green-700);
+      text-decoration: none;
+      font-weight: 600;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      transition: gap 0.35s var(--ease), color 0.3s ease;
+    }
+    .card-link:hover { gap: 12px; color: var(--green-500); }
+
+    /* About */
+    .about {
+      max-width: 760px;
+      margin: 0 auto;
+      text-align: center;
+      background: var(--surface);
+      border-radius: 28px;
+      padding: 60px 40px;
+      box-shadow: var(--shadow);
+    }
+    .about p { color: var(--muted); font-size: 1.1rem; margin-bottom: 16px; }
+
+    /* Contact */
+    .contact { text-align: center; }
+    .contact-email {
+      display: inline-block;
+      margin-top: 28px;
+    }
+    .socials { display: flex; justify-content: center; gap: 16px; margin-top: 40px; flex-wrap: wrap; }
+    .social-link {
+      width: 52px; height: 52px;
+      border-radius: 50%;
+      background: var(--surface);
+      color: var(--green-700);
+      display: flex; align-items: center; justify-content: center;
+      text-decoration: none;
+      font-weight: 700;
+      font-size: 0.85rem;
+      box-shadow: var(--shadow);
+      transition: transform 0.35s var(--ease), background 0.35s ease, color 0.35s ease;
+    }
+    .social-link:hover { transform: translateY(-5px) rotate(-6deg); background: var(--green-500); color: #fff; }
+
+    footer {
+      text-align: center;
+      padding: 40px 6%;
+      color: var(--muted);
+      font-size: 0.9rem;
+      border-top: 1px solid rgba(47, 179, 106, 0.12);
+    }
+
+    /* Scroll reveal */
+    .reveal {
+      opacity: 0;
+      transform: translateY(40px);
+      transition: opacity 0.9s var(--ease), transform 0.9s var(--ease);
+    }
+    .reveal.visible { opacity: 1; transform: translateY(0); }
+    .card.reveal:nth-child(2) { transition-delay: 0.1s; }
+    .card.reveal:nth-child(3) { transition-delay: 0.2s; }
+
+    /* Hero entrance */
+    .fade-in { animation: fadeUp 1s var(--ease) both; }
+    .fade-in.d1 { animation-delay: 0.15s; }
+    .fade-in.d2 { animation-delay: 0.3s; }
+    .fade-in.d3 { animation-delay: 0.45s; }
+    @keyframes fadeUp {
+      from { opacity: 0; transform: translateY(24px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    /* Mobile */
+    @media (max-width: 720px) {
+      .nav-links { gap: 16px; font-size: 0.9rem; }
+      .about { padding: 40px 24px; }
+      section { padding: 80px 6%; }
+    }
+
+    /* Respect reduced motion */
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after {
+        animation-duration: 0.01ms !important;
+        animation-iteration-count: 1 !important;
+        transition-duration: 0.01ms !important;
+        scroll-behavior: auto !important;
+      }
+      .reveal { opacity: 1; transform: none; }
+    }
+  </style>
+</head>
+<body>
+
+  <div class="blobs" aria-hidden="true">
+    <div class="blob blob-1"></div>
+    <div class="blob blob-2"></div>
+    <div class="blob blob-3"></div>
+  </div>
+
+  <nav id="navbar">
+    <a href="#" class="logo">wara<span>tachi</span></a>
+    <ul class="nav-links">
+      <li><a href="#projects">Projects</a></li>
+      <li><a href="#about">About</a></li>
+      <li><a href="#contact">Contact</a></li>
+    </ul>
+  </nav>
+
+  <header class="hero">
+    <span class="eyebrow fade-in">Music Producer &amp; Artist</span>
+    <h1 class="fade-in d1">Waretachi</h1>
+    <p class="tagline fade-in d2">Your tagline goes here. A short line about your sound.</p>
+    <div class="hero-buttons fade-in d3">
+      <a href="#projects" class="btn btn-primary">Listen Now</a>
+      <a href="#contact" class="btn btn-outline">Get in Touch</a>
+    </div>
+  </header>
+
+  <section id="projects">
+    <div class="section-header reveal">
+      <h2>Projects</h2>
+      <p>Placeholder titles. Replace them with your own releases.</p>
+    </div>
+    <div class="projects-grid">
+      <article class="card reveal">
+        <div class="cover"><span class="cover-icon">🎵</span></div>
+        <div class="card-body">
+          <span class="year">2026 · Single</span>
+          <h3>Project One</h3>
+          <p>A short description of this project goes here.</p>
+          <a href="#" class="card-link">Listen →</a>
+        </div>
+      </article>
+      <article class="card reveal">
+        <div class="cover"><span class="cover-icon">🎶</span></div>
+        <div class="card-body">
+          <span class="year">2026 · EP</span>
+          <h3>Project Two</h3>
+          <p>A short description of this project goes here.</p>
+          <a href="#" class="card-link">Listen →</a>
+        </div>
+      </article>
+      <article class="card reveal">
+        <div class="cover"><span class="cover-icon">🎧</span></div>
+        <div class="card-body">
+          <span class="year">2025 · Album</span>
+          <h3>Project Three</h3>
+          <p>A short description of this project goes here.</p>
+          <a href="#" class="card-link">Listen →</a>
+        </div>
+      </article>
+    </div>
+  </section>
+
+  <section id="about">
+    <div class="about reveal">
+      <h2 class="section-header" style="margin-bottom:24px;"><span style="font-size:2.4rem;font-weight:800;color:var(--green-700);">About</span></h2>
+      <p>Write a short bio here. Tell listeners where you come from, what inspires your music, and what you're working on next.</p>
+      <p>You can add a few more sentences about your influences, your process, or your goals.</p>
+    </div>
+  </section>
+
+  <section id="contact" class="contact">
+    <div class="section-header reveal">
+      <h2>Contact</h2>
+      <p>Booking, collaborations, or just to say hi.</p>
+    </div>
+    <a href="mailto:your@email.com" class="btn btn-primary contact-email reveal">Email Waretachi</a>
+    <div class="socials reveal">
+      <a href="#" class="social-link" aria-label="Spotify">SP</a>
+      <a href="#" class="social-link" aria-label="SoundCloud">SC</a>
+      <a href="#" class="social-link" aria-label="YouTube">YT</a>
+      <a href="#" class="social-link" aria-label="Instagram">IG</a>
+    </div>
+  </section>
+
+  <footer>
+    <p>&copy; <span id="year"></span> Waretachi. All rights reserved.</p>
+  </footer>
+
+  <script>
+    // Footer year
+    document.getElementById('year').textContent = new Date().getFullYear();
+
+    // Navbar shadow on scroll
+    const nav = document.getElementById('navbar');
+    window.addEventListener('scroll', () => {
+      nav.classList.toggle('scrolled', window.scrollY > 40);
+    }, { passive: true });
+
+    // Scroll reveal
+    const observer = new IntersectionObserver((entries) => {
+      entries.forEach((entry) => {
+        if (entry.isIntersecting) {
+          entry.target.classList.add('visible');
+          observer.unobserve(entry.target);
+        }
+      });
+    }, { threshold: 0.15 });
+
+    document.querySelectorAll('.reveal').forEach((el) => observer.observe(el));
+
+    // Subtle tilt on project cards
+    document.querySelectorAll('.card').forEach((card) => {
+      card.addEventListener('mousemove', (e) => {
+        const rect = card.getBoundingClientRect();
+        const x = (e.clientX - rect.left) / rect.width - 0.5;
+        const y = (e.clientY - rect.top) / rect.height - 0.5;
+        card.style.transform = `perspective(900px) rotateY(${x * 6}deg) rotateX(${-y * 6}deg) translateY(-10px)`;
+      });
+      card.addEventListener('mouseleave', () => {
+        card.style.transform = '';
+      });
+    });
+  </script>
+</body>
+</html>
