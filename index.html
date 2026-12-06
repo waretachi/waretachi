@@ -285,7 +285,24 @@
 
     /* Contact */
     .contact { text-align: center; }
-    .contact-email { display: inline-block; margin-top: 28px; }
+    .contact-email { display: inline-block; margin-top: 28px; font-family: inherit; position: relative; min-width: 200px; }
+    .copy-toast {
+      position: absolute;
+      left: 50%;
+      bottom: calc(100% + 12px);
+      transform: translate(-50%, 8px);
+      background: var(--heading);
+      color: #fff;
+      padding: 8px 16px;
+      border-radius: 999px;
+      font-size: 0.9rem;
+      font-weight: 600;
+      white-space: nowrap;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.35s var(--ease), transform 0.35s var(--ease);
+    }
+    .copy-toast.show { opacity: 1; transform: translate(-50%, 0); }
     .socials { display: flex; justify-content: center; gap: 16px; margin-top: 40px; flex-wrap: wrap; }
     .social-link {
       width: 52px; height: 52px;
@@ -560,7 +577,7 @@
         <h2>Contact</h2>
         <p>Booking, collaborations, or whateverrr</p>
       </div>
-      <a href="mailto:waretachimail@gmail.com" class="btn btn-primary contact-email reveal">Email Waretachi</a>
+      <button type="button" id="copyEmailBtn" class="btn btn-primary contact-email reveal" data-email="waretachimail@gmail.com">Email Waretachi</button>
       <div class="socials reveal">
         <a href="#" class="social-link" aria-label="Spotify">SP</a>
         <a href="#" class="social-link" aria-label="SoundCloud">SC</a>
@@ -774,6 +791,53 @@
     applyAppearance();
     updateSettingsUI();
     route();
+    // Copy email to clipboard when "Email Waretachi" is pressed
+    (function () {
+      const btn = document.getElementById('copyEmailBtn');
+      if (!btn) return;
+      const email = btn.dataset.email;
+      const label = btn.textContent;
+
+      const toast = document.createElement('span');
+      toast.className = 'copy-toast';
+      toast.setAttribute('role', 'status');
+      toast.setAttribute('aria-live', 'polite');
+      btn.appendChild(toast);
+
+      function showToast(text) {
+        toast.textContent = text;
+        toast.classList.add('show');
+        clearTimeout(showToast.timer);
+        showToast.timer = setTimeout(() => toast.classList.remove('show'), 2000);
+      }
+
+      function fallbackCopy(text) {
+        const ta = document.createElement('textarea');
+        ta.value = text;
+        ta.setAttribute('readonly', '');
+        ta.style.position = 'fixed';
+        ta.style.opacity = '0';
+        document.body.appendChild(ta);
+        ta.select();
+        let ok = false;
+        try { ok = document.execCommand('copy'); } catch (e) {}
+        document.body.removeChild(ta);
+        return ok;
+      }
+
+      btn.addEventListener('click', async () => {
+        let ok = false;
+        try {
+          if (navigator.clipboard && window.isSecureContext) {
+            await navigator.clipboard.writeText(email);
+            ok = true;
+          }
+        } catch (e) {}
+        if (!ok) ok = fallbackCopy(email);
+
+        showToast(ok ? 'Copied email!' : 'Could not copy');
+      });
+    })();
   </script>
 </body>
 </html>
