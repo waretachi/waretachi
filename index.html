@@ -466,6 +466,33 @@
     }
     .custom-row label { font-weight: 600; }
 
+    /* Background pattern canvas */
+    #patternCanvas {
+      position: fixed;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      z-index: -2;
+      pointer-events: none;
+    }
+
+    /* Pattern option chips */
+    .chip-options { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 18px; }
+    .chip {
+      padding: 10px 18px;
+      border-radius: 999px;
+      border: 2px solid transparent;
+      background: var(--bg);
+      color: var(--text);
+      font-family: inherit;
+      font-size: 0.95rem;
+      cursor: pointer;
+      transition: transform 0.35s var(--ease), border-color 0.35s ease, background 0.35s ease;
+    }
+    .chip:hover { transform: translateY(-2px); }
+    .chip:active { transform: scale(0.96); }
+    .chip.active { border-color: var(--accent-500); background: var(--mint-soft); color: var(--heading); font-weight: 600; }
+
     /* Scroll reveal */
     .reveal {
       opacity: 0;
@@ -513,6 +540,8 @@
     <div class="blob blob-2"></div>
     <div class="blob blob-3"></div>
   </div>
+
+  <canvas id="patternCanvas" aria-hidden="true"></canvas>
 
   <nav id="navbar">
     <a href="#" class="logo">ware<span>tachi</span></a>
@@ -650,6 +679,33 @@
           <input type="color" id="customColor" value="#7c5cff">
         </div>
       </div>
+
+      <div class="setting-block">
+        <h3>Pattern</h3>
+        <p>Pick up to 2 patterns to mix together. Choose None for a plain background.</p>
+        <div class="chip-options">
+          <button class="chip" data-pattern="none" type="button">None</button>
+          <button class="chip" data-pattern="dot" type="button">Dot</button>
+          <button class="chip" data-pattern="square" type="button">Square</button>
+          <button class="chip" data-pattern="star" type="button">Star</button>
+          <button class="chip" data-pattern="hexagon" type="button">Hexagon</button>
+          <button class="chip" data-pattern="bee" type="button">Bee</button>
+          <button class="chip" data-pattern="note" type="button">Music note</button>
+          <button class="chip" data-pattern="octagon" type="button">Octagon</button>
+          <button class="chip" data-pattern="w" type="button">W</button>
+        </div>
+      </div>
+
+      <div class="setting-block">
+        <h3>Pattern reaction</h3>
+        <p>How the pattern moves away from your cursor and clicks.</p>
+        <div class="chip-options">
+          <button class="chip" data-reaction="liquify" type="button">Liquify</button>
+          <button class="chip" data-reaction="blur" type="button">Blur</button>
+          <button class="chip" data-reaction="move" type="button">Move</button>
+          <button class="chip" data-reaction="off" type="button">Off</button>
+        </div>
+      </div>
     </div>
   </main>
 
@@ -679,7 +735,7 @@
     }
 
     // Load and save settings
-    let settings = { dark: false, theme: 'green', custom: '#7c5cff' };
+    let settings = { dark: false, theme: 'green', custom: '#7c5cff', patterns: [], reaction: 'move' };
     try {
       settings = Object.assign(settings, JSON.parse(localStorage.getItem(STORAGE_KEY) || '{}'));
     } catch (e) {}
@@ -714,6 +770,13 @@
       document.getElementById('customSwatch').style.background = settings.custom;
       document.getElementById('customColor').value = settings.custom;
       document.getElementById('customRow').hidden = settings.theme !== 'custom';
+      document.querySelectorAll('[data-pattern]').forEach(btn => {
+        const p = btn.dataset.pattern;
+        btn.classList.toggle('active', p === 'none' ? settings.patterns.length === 0 : settings.patterns.includes(p));
+      });
+      document.querySelectorAll('[data-reaction]').forEach(btn => {
+        btn.classList.toggle('active', btn.dataset.reaction === settings.reaction);
+      });
     }
 
     // Settings events
@@ -795,6 +858,264 @@
         card.style.transform = '';
       });
     });
+
+    // ---------- Background pattern engine ----------
+    const canvas = document.getElementById('patternCanvas');
+    const pctx = canvas.getContext('2d');
+    const TILE = 38;
+    const SHAPE_R = 9;
+    const TAU = Math.PI * 2;
+    const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    const pointer = { x: -1e5, y: -1e5, cx: -1e5, cy: -1e5 };
+    const pulses = [];
+    let cardHover = false;
+    let W = 0, H = 0, DPR = 1;
+
+    function resizeCanvas() {
+      DPR = Math.min(window.devicePixelRatio || 1, 2);
+      W = window.innerWidth;
+      H = window.innerHeight;
+      canvas.width = W * DPR;
+      canvas.height = H * DPR;
+      pctx.setTransform(DPR, 0, 0, DPR, 0, 0);
+    }
+
+    function polygon(ctx, sides, radius, startAngle) {
+      ctx.beginPath();
+      for (let i = 0; i < sides; i++) {
+        const a = startAngle + (i / sides) * TAU;
+        const px = Math.cos(a) * radius;
+        const py = Math.sin(a) * radius;
+        if (i === 0) ctx.moveTo(px, py);
+        else ctx.lineTo(px, py);
+      }
+      ctx.closePath();
+      ctx.fill();
+    }
+
+    function drawStar(ctx, r) {
+      ctx.beginPath();
+      for (let i = 0; i < 10; i++) {
+        const rad = i % 2 === 0 ? r * 0.7 : r * 0.3;
+        const a = -Math.PI / 2 + (i / 10) * TAU;
+        const px = Math.cos(a) * rad;
+        const py = Math.sin(a) * rad;
+        if (i === 0) ctx.moveTo(px, py);
+        else ctx.lineTo(px, py);
+      }
+      ctx.closePath();
+      ctx.fill();
+    }
+
+    function drawShape(ctx, name, r) {
+      switch (name) {
+        case 'dot':
+          ctx.beginPath();
+          ctx.arc(0, 0, r * 0.55, 0, TAU);
+          ctx.fill();
+          break;
+        case 'square':
+          ctx.fillRect(-r * 0.5, -r * 0.5, r, r);
+          break;
+        case 'star':
+          drawStar(ctx, r);
+          break;
+        case 'hexagon':
+          polygon(ctx, 6, r * 0.6, 0);
+          break;
+        case 'octagon':
+          polygon(ctx, 8, r * 0.6, Math.PI / 8);
+          break;
+        case 'bee':
+          ctx.beginPath();
+          ctx.ellipse(0, 0, r * 0.6, r * 0.42, 0, 0, TAU);
+          ctx.ellipse(-r * 0.05, -r * 0.5, r * 0.28, r * 0.16, -0.35, 0, TAU);
+          ctx.ellipse(r * 0.2, -r * 0.5, r * 0.28, r * 0.16, 0.35, 0, TAU);
+          ctx.fill();
+          ctx.beginPath();
+          ctx.moveTo(-r * 0.55, 0);
+          ctx.lineTo(-r * 0.9, -r * 0.1);
+          ctx.lineTo(-r * 0.9, r * 0.1);
+          ctx.closePath();
+          ctx.fill();
+          break;
+        case 'note':
+          ctx.beginPath();
+          ctx.ellipse(-r * 0.25, r * 0.35, r * 0.3, r * 0.22, -0.3, 0, TAU);
+          ctx.fill();
+          ctx.fillRect(r * 0.05, -r * 0.6, r * 0.12, r * 0.95);
+          ctx.beginPath();
+          ctx.moveTo(r * 0.17, -r * 0.6);
+          ctx.bezierCurveTo(r * 0.55, -r * 0.5, r * 0.6, -r * 0.2, r * 0.3, -r * 0.05);
+          ctx.lineTo(r * 0.3, -r * 0.2);
+          ctx.bezierCurveTo(r * 0.45, -r * 0.3, r * 0.4, -r * 0.45, r * 0.17, -r * 0.35);
+          ctx.closePath();
+          ctx.fill();
+          break;
+        case 'w':
+          ctx.font = `800 ${r * 1.9}px Outfit, sans-serif`;
+          ctx.textAlign = 'center';
+          ctx.textBaseline = 'middle';
+          ctx.fillText('W', 0, r * 0.05);
+          break;
+      }
+    }
+
+    function render(now) {
+      requestAnimationFrame(render);
+      pctx.clearRect(0, 0, W, H);
+
+      const pats = settings.patterns;
+      if (!pats.length) return;
+
+      const mode = reduceMotion ? 'off' : settings.reaction;
+      const t = now / 1000;
+      const nowMs = performance.now();
+
+      // Smooth the cursor position so movement feels fluid
+      pointer.cx += (pointer.x - pointer.cx) * 0.15;
+      pointer.cy += (pointer.y - pointer.cy) * 0.15;
+
+      for (let i = pulses.length - 1; i >= 0; i--) {
+        if (nowMs - pulses[i].t > 700) pulses.splice(i, 1);
+      }
+
+      const rgb = document.documentElement.style.getPropertyValue('--accent-rgb') || '47, 179, 106';
+      const dark = document.documentElement.classList.contains('dark');
+      pctx.fillStyle = `rgba(${rgb}, ${dark ? 0.28 : 0.22})`;
+
+      const mag = mode === 'move' ? 40 : mode === 'liquify' ? 30 : 14;
+      const R = 170 * (cardHover ? 1.4 : 1);
+      const cols = Math.ceil(W / TILE) + 1;
+      const rows = Math.ceil(H / TILE) + 1;
+      const buckets = [[], [], [], [], []];
+
+      for (let j = 0; j < rows; j++) {
+        for (let i = 0; i < cols; i++) {
+          const bx = i * TILE + TILE / 2;
+          const by = j * TILE + TILE / 2;
+          // Two selected patterns alternate like a checkerboard
+          const name = pats.length === 2 ? pats[(i + j) % 2] : pats[0];
+
+          let x = bx, y = by, angle = 0, sx = 1, sy = 1, bucket = 0;
+
+          if (mode !== 'off') {
+            // Gentle constant drift
+            const ph = i * 0.7 + j * 1.3;
+            x += Math.sin(t * 0.9 + ph) * 1.6;
+            y += Math.cos(t * 0.8 + ph * 0.6) * 1.6;
+
+            let px = 0, py = 0, k = 0;
+
+            // Cursor push
+            const vx = bx - pointer.cx;
+            const vy = by - pointer.cy;
+            const d = Math.hypot(vx, vy);
+            if (d < R) {
+              const s = (1 - d / R) * (1 - d / R);
+              const ux = d > 0 ? vx / d : 1;
+              const uy = d > 0 ? vy / d : 0;
+              px += ux * s * mag;
+              py += uy * s * mag;
+              k += s;
+            }
+
+            // Click / press pulses
+            for (const p of pulses) {
+              const age = 1 - (nowMs - p.t) / 700;
+              const pdx = bx - p.x;
+              const pdy = by - p.y;
+              const pd = Math.hypot(pdx, pdy);
+              const PR = 220;
+              if (pd < PR) {
+                const s = (1 - pd / PR) * age * 0.8;
+                const ux = pd > 0 ? pdx / pd : 1;
+                const uy = pd > 0 ? pdy / pd : 0;
+                px += ux * s * mag;
+                py += uy * s * mag;
+                k += s;
+              }
+            }
+
+            x += px;
+            y += py;
+
+            if (mode === 'liquify' && k > 0) {
+              const kk = Math.min(1, k);
+              angle = Math.atan2(py, px);
+              sx = 1 + kk * 0.9;
+              sy = 1 - kk * 0.35;
+            }
+            if (mode === 'blur') {
+              bucket = Math.min(4, Math.floor(k * 4));
+            }
+          }
+
+          buckets[bucket].push({ x, y, name, angle, sx, sy });
+        }
+      }
+
+      // Draw. Blur uses one filter per bucket to keep it fast.
+      for (let b = 0; b < 5; b++) {
+        if (!buckets[b].length) continue;
+        pctx.filter = b === 0 ? 'none' : `blur(${b * 2}px)`;
+        for (const it of buckets[b]) {
+          pctx.save();
+          pctx.translate(it.x, it.y);
+          if (it.angle) pctx.rotate(it.angle);
+          if (it.sx !== 1 || it.sy !== 1) pctx.scale(it.sx, it.sy);
+          drawShape(pctx, it.name, SHAPE_R);
+          pctx.restore();
+        }
+      }
+      pctx.filter = 'none';
+    }
+
+    window.addEventListener('resize', resizeCanvas);
+    window.addEventListener('pointermove', (e) => {
+      pointer.x = e.clientX;
+      pointer.y = e.clientY;
+    });
+    window.addEventListener('mouseout', (e) => {
+      if (!e.relatedTarget) pointer.x = pointer.y = -1e5;
+    });
+    window.addEventListener('pointerdown', (e) => {
+      pulses.push({ x: e.clientX, y: e.clientY, t: performance.now() });
+      pointer.x = e.clientX;
+      pointer.y = e.clientY;
+    });
+    document.querySelectorAll('.card').forEach((card) => {
+      card.addEventListener('mouseenter', () => { cardHover = true; });
+      card.addEventListener('mouseleave', () => { cardHover = false; });
+    });
+
+    // Pattern and reaction settings
+    document.querySelectorAll('[data-pattern]').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        const p = btn.dataset.pattern;
+        if (p === 'none') {
+          settings.patterns = [];
+        } else if (settings.patterns.includes(p)) {
+          settings.patterns = settings.patterns.filter((x) => x !== p);
+        } else {
+          settings.patterns.push(p);
+          if (settings.patterns.length > 2) settings.patterns.shift();
+        }
+        saveSettings();
+        updateSettingsUI();
+      });
+    });
+
+    document.querySelectorAll('[data-reaction]').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        settings.reaction = btn.dataset.reaction;
+        saveSettings();
+        updateSettingsUI();
+      });
+    });
+
+    resizeCanvas();
+    requestAnimationFrame(render);
 
     // Initial setup
     document.getElementById('year').textContent = new Date().getFullYear();
