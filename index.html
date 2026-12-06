@@ -1114,6 +1114,26 @@
       });
     });
 
+    // Easter egg: Music note + W selected together, click empty space 5 times
+    let emptyClicks = 0;
+    let lastEmptyClick = 0;
+    window.addEventListener('click', (e) => {
+      const pats = settings.patterns;
+      if (!(pats.includes('note') && pats.includes('w') && pats.length === 2)) return;
+      if (e.target.closest('a, button, input, label, select, textarea, nav, .card, .settings-card')) return;
+
+      const now = performance.now();
+      if (now - lastEmptyClick > 2000) emptyClicks = 0;
+      lastEmptyClick = now;
+      emptyClicks++;
+
+      if (emptyClicks >= 5) {
+        emptyClicks = 0;
+        const ding = new Audio('ding.wav');
+        ding.play().catch(() => {});
+      }
+    });
+
     resizeCanvas();
     requestAnimationFrame(render);
 
