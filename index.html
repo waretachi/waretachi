@@ -27,6 +27,7 @@
       --heading: #1c6b43;
       --mint: #d9f5e3;
       --mint-soft: #e6f8ec;
+      --btn-text: #ffffff;
 
       /* Neutrals */
       --bg: #f3fbf5;
@@ -135,7 +136,7 @@
     }
     .btn-primary {
       background: linear-gradient(135deg, var(--accent-400), var(--accent-500));
-      color: #fff;
+      color: var(--btn-text);
       box-shadow: 0 6px 18px rgba(var(--accent-rgb), 0.3);
     }
     .btn-primary:hover {
@@ -744,6 +745,27 @@
       try { localStorage.setItem(STORAGE_KEY, JSON.stringify(settings)); } catch (e) {}
     }
 
+    // Button text: the inverted colour of the accent, with a readability fallback
+    function luminance(rgb) {
+      const f = (v) => {
+        v /= 255;
+        return v <= 0.03928 ? v / 12.92 : Math.pow((v + 0.055) / 1.055, 2.4);
+      };
+      return 0.2126 * f(rgb[0]) + 0.7152 * f(rgb[1]) + 0.0722 * f(rgb[2]);
+    }
+    function contrast(a, b) {
+      const l1 = luminance(a), l2 = luminance(b);
+      return (Math.max(l1, l2) + 0.05) / (Math.min(l1, l2) + 0.05);
+    }
+    function buttonTextColor(base) {
+      const inverted = base.map((v) => 255 - v);
+      const light = mix(base, WHITE, 0.2);   // top of the button gradient
+      const mid = base;                      // bottom of the button gradient
+      const score = (c) => Math.min(contrast(c, light), contrast(c, mid));
+      if (score(inverted) >= 4.5) return toHex(inverted);
+      return score(WHITE) >= score(BLACK) ? '#ffffff' : '#000000';
+    }
+
     // Apply the accent palette and dark mode
     function applyAppearance() {
       const base = hexToRgb(settings.theme === 'custom' ? settings.custom : (THEMES[settings.theme] || THEMES.green));
@@ -757,6 +779,7 @@
       s.setProperty('--heading', toHex(dark ? mix(base, WHITE, 0.45) : mix(base, BLACK, 0.4)));
       s.setProperty('--mint', toHex(dark ? mix(base, BLACK, 0.7) : mix(base, WHITE, 0.8)));
       s.setProperty('--mint-soft', toHex(dark ? mix(base, BLACK, 0.8) : mix(base, WHITE, 0.9)));
+      s.setProperty('--btn-text', buttonTextColor(base));
 
       document.documentElement.classList.toggle('dark', dark);
     }
