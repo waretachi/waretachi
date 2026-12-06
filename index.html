@@ -522,6 +522,57 @@
       to { opacity: 0.9; transform: scale(1); }
     }
 
+    /* Settings tip pop-up */
+    .settings-tip {
+      position: fixed;
+      z-index: 150;
+      width: 260px;
+      padding: 16px 40px 16px 16px;
+      border-radius: 16px;
+      background: var(--nav-bg);
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+      border: 1px solid rgba(var(--accent-rgb), 0.2);
+      box-shadow: var(--shadow);
+      color: var(--text);
+      font-size: 0.92rem;
+      line-height: 1.45;
+      animation: tipIn 0.5s var(--ease) both;
+    }
+    .settings-tip::before {
+      content: '';
+      position: absolute;
+      top: -7px;
+      left: var(--arrow-x, 200px);
+      width: 12px;
+      height: 12px;
+      background: var(--nav-bg);
+      border-top: 1px solid rgba(var(--accent-rgb), 0.2);
+      border-left: 1px solid rgba(var(--accent-rgb), 0.2);
+      transform: translateX(-50%) rotate(45deg);
+    }
+    .settings-tip p { margin: 0; }
+    .settings-tip-close {
+      position: absolute;
+      top: 6px;
+      right: 6px;
+      width: 26px;
+      height: 26px;
+      border: none;
+      border-radius: 50%;
+      background: none;
+      color: var(--muted);
+      font-size: 0.9rem;
+      line-height: 1;
+      cursor: pointer;
+      transition: background 0.3s ease, color 0.3s ease, transform 0.3s var(--ease);
+    }
+    .settings-tip-close:hover { background: var(--mint-soft); color: var(--heading); transform: rotate(90deg); }
+    @keyframes tipIn {
+      from { opacity: 0; transform: translateY(-6px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
     /* Pattern option chips */
     .chip-options { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 18px; }
     .chip {
@@ -776,6 +827,11 @@
     </div>
   </main>
 
+  <div class="settings-tip" id="settingsTip" role="dialog" aria-label="Settings tip" hidden>
+    <button class="settings-tip-close" id="settingsTipClose" type="button" aria-label="Close tip">✕</button>
+    <p>You can change animations, themes, patterns and pattern reactions here!</p>
+  </div>
+
   <script>
     const STORAGE_KEY = 'waretachi-settings';
     const THEMES = {
@@ -802,7 +858,7 @@
     }
 
     // Load and save settings
-    let settings = { dark: false, theme: 'green', custom: '#7c5cff', patterns: [], reaction: 'move', themeAnim: true, themeAnimStyle: 'paint' };
+    let settings = { dark: false, theme: 'green', custom: '#7c5cff', patterns: [], reaction: 'move', themeAnim: true, themeAnimStyle: 'paint', tipDismissed: false };
     try {
       settings = Object.assign(settings, JSON.parse(localStorage.getItem(STORAGE_KEY) || '{}'));
     } catch (e) {}
@@ -1236,7 +1292,7 @@
     window.addEventListener('click', (e) => {
       const pats = settings.patterns;
       if (!(pats.includes('note') && pats.includes('w') && pats.length === 2)) return;
-      if (e.target.closest('a, button, input, label, select, textarea, nav, .card, .settings-card')) return;
+      if (e.target.closest('a, button, input, label, select, textarea, nav, .card, .settings-card, .settings-tip')) return;
 
       const now = performance.now();
       if (now - lastEmptyClick > 2000) emptyClicks = 0;
@@ -1313,6 +1369,30 @@
         ).onfinish = () => splash.remove();
       };
     }
+
+    // Settings tip: shown below the Settings link until closed
+    const tip = document.getElementById('settingsTip');
+    function positionTip() {
+      if (tip.hidden) return;
+      const r = settingsLink.getBoundingClientRect();
+      const width = tip.offsetWidth;
+      const left = Math.max(12, Math.min(window.innerWidth - width - 12, r.right - width + 8));
+      tip.style.left = left + 'px';
+      tip.style.top = (r.bottom + 14) + 'px';
+      tip.style.setProperty('--arrow-x', (r.left + r.width / 2 - left) + 'px');
+    }
+    if (!settings.tipDismissed) {
+      tip.hidden = false;
+      positionTip();
+    }
+    document.getElementById('settingsTipClose').addEventListener('click', () => {
+      settings.tipDismissed = true;
+      saveSettings();
+      tip.hidden = true;
+    });
+    window.addEventListener('resize', positionTip);
+    window.addEventListener('scroll', positionTip, { passive: true });
+    window.addEventListener('load', positionTip);
 
     // Initial setup
     document.getElementById('year').textContent = new Date().getFullYear();
