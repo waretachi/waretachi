@@ -4,7 +4,6 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>waretachi</title>
-  <link rel="icon" type="image/png" href="icon.png">
   <meta name="description" content="Music projects by Waretachi.">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -477,6 +476,52 @@
       pointer-events: none;
     }
 
+    /* Shift: a colour band sweeps across the screen */
+    .shift-band {
+      position: fixed;
+      top: 0;
+      bottom: 0;
+      left: 0;
+      width: 45vw;
+      z-index: 250;
+      pointer-events: none;
+      box-shadow: 0 0 60px rgba(0, 0, 0, 0.15);
+    }
+
+    /* Blur: the whole screen blurs briefly */
+    .blur-overlay {
+      position: fixed;
+      inset: 0;
+      z-index: 250;
+      pointer-events: none;
+      animation: blurScreen 1s ease-in-out forwards;
+    }
+    @keyframes blurScreen {
+      0% { backdrop-filter: blur(0px); -webkit-backdrop-filter: blur(0px); }
+      50% { backdrop-filter: blur(14px); -webkit-backdrop-filter: blur(14px); }
+      100% { backdrop-filter: blur(0px); -webkit-backdrop-filter: blur(0px); }
+    }
+
+    /* Theme change splash */
+    .theme-splash {
+      position: fixed;
+      inset: 0;
+      z-index: 250;
+      overflow: hidden;
+      pointer-events: none;
+    }
+    .theme-splash-blob {
+      position: absolute;
+      border-radius: 50%;
+      filter: blur(40px);
+      opacity: 0;
+      animation: blobIn 0.6s var(--ease) forwards;
+    }
+    @keyframes blobIn {
+      from { opacity: 0; transform: scale(0.4); }
+      to { opacity: 0.9; transform: scale(1); }
+    }
+
     /* Pattern option chips */
     .chip-options { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 18px; }
     .chip {
@@ -648,6 +693,27 @@
         </label>
       </div>
 
+      <div class="setting-row">
+        <div>
+          <h3>Theme animation</h3>
+          <p>Play a color splash when you change theme.</p>
+        </div>
+        <label class="switch">
+          <input type="checkbox" id="animToggle" aria-label="Theme animation">
+          <span class="slider"></span>
+        </label>
+      </div>
+
+      <div class="setting-block" id="animStyleBlock">
+        <h3>Animation style</h3>
+        <p>Choose how the theme change plays.</p>
+        <div class="chip-options">
+          <button class="chip" data-anim-style="paint" type="button">Paint</button>
+          <button class="chip" data-anim-style="shift" type="button">Shift</button>
+          <button class="chip" data-anim-style="blur" type="button">Blur</button>
+        </div>
+      </div>
+
       <div class="setting-block">
         <h3>Theme</h3>
         <p>Choose an accent color for buttons, links, and highlights.</p>
@@ -736,7 +802,7 @@
     }
 
     // Load and save settings
-    let settings = { dark: false, theme: 'green', custom: '#7c5cff', patterns: [], reaction: 'move' };
+    let settings = { dark: false, theme: 'green', custom: '#7c5cff', patterns: [], reaction: 'move', themeAnim: true, themeAnimStyle: 'paint' };
     try {
       settings = Object.assign(settings, JSON.parse(localStorage.getItem(STORAGE_KEY) || '{}'));
     } catch (e) {}
@@ -793,6 +859,10 @@
       document.getElementById('customSwatch').style.background = settings.custom;
       document.getElementById('customColor').value = settings.custom;
       document.getElementById('customRow').hidden = settings.theme !== 'custom';
+      document.getElementById('animToggle').checked = settings.themeAnim !== false;
+      document.querySelectorAll('[data-anim-style]').forEach(btn => {
+        btn.classList.toggle('active', btn.dataset.animStyle === settings.themeAnimStyle);
+      });
       document.querySelectorAll('[data-pattern]').forEach(btn => {
         const p = btn.dataset.pattern;
         btn.classList.toggle('active', p === 'none' ? settings.patterns.length === 0 : settings.patterns.includes(p));
@@ -811,10 +881,15 @@
 
     document.querySelectorAll('.theme-option').forEach(btn => {
       btn.addEventListener('click', () => {
+        const changed = settings.theme !== btn.dataset.theme;
         settings.theme = btn.dataset.theme;
         applyAppearance();
         saveSettings();
         updateSettingsUI();
+        if (changed) {
+          const r = btn.getBoundingClientRect();
+          playThemeAnimation(r.left + r.width / 2, r.top + r.height / 2);
+        }
       });
     });
 
@@ -824,6 +899,24 @@
       applyAppearance();
       saveSettings();
       updateSettingsUI();
+    });
+
+    document.getElementById('customColor').addEventListener('change', () => {
+      const r = document.getElementById('customRow').getBoundingClientRect();
+      playThemeAnimation(r.left + r.width / 2, r.top + r.height / 2);
+    });
+
+    document.querySelectorAll('[data-anim-style]').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        settings.themeAnimStyle = btn.dataset.animStyle;
+        saveSettings();
+        updateSettingsUI();
+      });
+    });
+
+    document.getElementById('animToggle').addEventListener('change', (e) => {
+      settings.themeAnim = e.target.checked;
+      saveSettings();
     });
 
     // Simple routing between home and settings
@@ -1159,6 +1252,67 @@
 
     resizeCanvas();
     requestAnimationFrame(render);
+
+    // Theme change splash: a colour wave expands from the click point, then retracts
+    function playThemeAnimation(x, y) {
+      if (!settings.themeAnim || reduceMotion) return;
+      if (settings.themeAnimStyle === 'shift') playShift();
+      else if (settings.themeAnimStyle === 'blur') playBlur();
+      else playPaint(x, y);
+    }
+
+    // Shift: a band of the theme colour sweeps across the screen, revealing the new theme
+    function playShift() {
+      const color = document.documentElement.style.getPropertyValue('--accent-500').trim();
+
+      const band = document.createElement('div');
+      band.className = 'shift-band';
+      band.style.background = color;
+      document.body.appendChild(band);
+
+      band.animate(
+        [{ transform: 'translateX(-45vw)' }, { transform: 'translateX(100vw)' }],
+        { duration: 1100, easing: 'cubic-bezier(0.65, 0, 0.35, 1)', fill: 'forwards' }
+      ).onfinish = () => band.remove();
+    }
+
+    // Blur: the screen blurs for 1 second while the new theme comes in
+    function playBlur() {
+      const overlay = document.createElement('div');
+      overlay.className = 'blur-overlay';
+      document.body.appendChild(overlay);
+      overlay.addEventListener('animationend', () => overlay.remove());
+    }
+
+    // Paint: a colour wave expands from the click point, then retracts
+    function playPaint(x, y) {
+
+      const baseHex = document.documentElement.style.getPropertyValue('--accent-500').trim();
+      const base = hexToRgb(baseHex);
+      const lighter = toHex(mix(base, WHITE, 0.12));
+      const darker = toHex(mix(base, BLACK, 0.12));
+
+      const splash = document.createElement('div');
+      splash.className = 'theme-splash';
+      splash.style.background = `linear-gradient(to bottom, ${lighter}, ${darker})`;
+
+      document.body.appendChild(splash);
+
+      const R = Math.hypot(Math.max(x, window.innerWidth - x), Math.max(y, window.innerHeight - y)) + 20;
+      const open = `circle(${R}px at ${x}px ${y}px)`;
+      const closed = `circle(0px at ${x}px ${y}px)`;
+
+      const enter = splash.animate(
+        [{ clipPath: closed }, { clipPath: open }],
+        { duration: 700, easing: 'cubic-bezier(0.22, 1, 0.36, 1)', fill: 'forwards' }
+      );
+      enter.onfinish = () => {
+        splash.animate(
+          [{ clipPath: open }, { clipPath: closed }],
+          { duration: 800, delay: 250, easing: 'cubic-bezier(0.65, 0, 0.35, 1)', fill: 'forwards' }
+        ).onfinish = () => splash.remove();
+      };
+    }
 
     // Initial setup
     document.getElementById('year').textContent = new Date().getFullYear();
