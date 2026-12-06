@@ -317,6 +317,14 @@
       transition: transform 0.35s var(--ease), background 0.35s ease, color 0.35s ease;
     }
     .social-link:hover { transform: translateY(-5px) rotate(-6deg); background: var(--accent-500); color: #fff; }
+    .social-link img {
+      width: 28px;
+      height: 28px;
+      object-fit: contain;
+      border-radius: 6px;
+      transition: transform 0.35s var(--ease);
+    }
+    .social-link:hover img { transform: scale(1.1); }
 
     footer {
       text-align: center;
@@ -579,10 +587,12 @@
       </div>
       <button type="button" id="copyEmailBtn" class="btn btn-primary contact-email reveal" data-email="waretachimail@gmail.com">Email Waretachi</button>
       <div class="socials reveal">
-        <a href="#" class="social-link" aria-label="Spotify">SP</a>
-        <a href="#" class="social-link" aria-label="SoundCloud">SC</a>
-        <a href="#" class="social-link" aria-label="YouTube">YT</a>
-        <a href="#" class="social-link" aria-label="Instagram">IG</a>
+        <a href="https://soundcloud.com/waretachi" class="social-link" aria-label="SoundCloud" target="_blank" rel="noopener">
+          <img src="sc.jpg" alt="SoundCloud">
+        </a>
+        <a href="https://youtube.com/@waretachi" class="social-link" aria-label="YouTube" target="_blank" rel="noopener">
+          <img src="yt.jpg" alt="YouTube">
+        </a>
       </div>
     </section>
 
