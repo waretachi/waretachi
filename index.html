@@ -815,6 +815,99 @@
     .seq-status { color: var(--muted); font-size: 0.9rem; min-height: 1.2em; }
     .seq-empty { color: var(--muted); font-size: 0.9rem; }
 
+    /* Questions button and panel */
+    .ai-fab {
+      position: fixed;
+      top: 84px;
+      left: 16px;
+      z-index: 155;
+      width: 44px;
+      height: 44px;
+      border-radius: 50%;
+      border: none;
+      background: linear-gradient(135deg, var(--accent-400), var(--accent-500));
+      color: var(--btn-text);
+      font-size: 1.05rem;
+      cursor: pointer;
+      box-shadow: 0 6px 18px rgba(var(--accent-rgb), 0.35);
+      transition: transform 0.35s var(--ease), box-shadow 0.35s var(--ease);
+    }
+    .ai-fab:hover { transform: translateY(-3px) scale(1.05); box-shadow: 0 12px 26px rgba(var(--accent-rgb), 0.45); }
+    .ai-fab:active { transform: scale(0.94); }
+    .ai-panel {
+      position: fixed;
+      top: 138px;
+      left: 16px;
+      z-index: 156;
+      width: min(320px, calc(100vw - 32px));
+      height: 440px;
+      max-height: calc(100vh - 160px);
+      display: flex;
+      flex-direction: column;
+      border-radius: 18px;
+      background: var(--nav-bg);
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+      border: 1px solid rgba(var(--accent-rgb), 0.2);
+      box-shadow: var(--shadow);
+      color: var(--text);
+      overflow: hidden;
+      animation: tipIn 0.4s var(--ease) both;
+    }
+    .ai-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 12px 14px;
+      border-bottom: 1px solid rgba(var(--accent-rgb), 0.15);
+      font-weight: 600;
+      color: var(--heading);
+    }
+    .ai-close { background: none; border: none; color: var(--muted); cursor: pointer; font-size: 0.95rem; }
+    .faq-list {
+      flex: 1;
+      overflow-y: auto;
+      padding: 10px;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+    .faq-item {
+      text-align: left;
+      font-family: inherit;
+      font-size: 0.9rem;
+      padding: 10px 12px;
+      border-radius: 12px;
+      border: none;
+      background: var(--surface);
+      color: var(--text);
+      cursor: pointer;
+      transition: transform 0.3s var(--ease), background 0.3s ease, color 0.3s ease;
+    }
+    .faq-item:hover { transform: translateX(4px); background: var(--mint-soft); color: var(--heading); }
+    .faq-item.other { background: var(--mint); color: var(--heading); font-weight: 600; }
+    .faq-answer {
+      flex: 1;
+      overflow-y: auto;
+      padding: 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+    .faq-back {
+      align-self: flex-start;
+      background: none;
+      border: none;
+      color: var(--heading);
+      font-family: inherit;
+      font-weight: 600;
+      cursor: pointer;
+      padding: 0;
+    }
+    .faq-q { font-weight: 600; color: var(--heading); }
+    .faq-a { color: var(--text); font-size: 0.92rem; line-height: 1.5; }
+    .faq-a a { color: var(--heading); font-weight: 600; }
+
     /* Pattern option chips */
     .chip-options { display: flex; flex-wrap: wrap; align-items: flex-start; gap: 10px; margin-top: 18px; }
     .chip {
@@ -1135,6 +1228,21 @@
       </div>
     </div>
   </main>
+
+  <!-- QUESTIONS -->
+  <button class="ai-fab" id="aiFab" type="button" aria-label="Open questions about Waretachi" aria-expanded="false">?</button>
+  <div class="ai-panel" id="faqPanel" role="dialog" aria-label="Questions about Waretachi" hidden>
+    <div class="ai-head">
+      <span>Questions</span>
+      <button class="ai-close" id="aiClose" type="button" aria-label="Close">✕</button>
+    </div>
+    <div class="faq-list" id="faqList"></div>
+    <div class="faq-answer" id="faqAnswer" hidden>
+      <button class="faq-back" id="faqBack" type="button">← Back to questions</button>
+      <p class="faq-q" id="faqQ"></p>
+      <div class="faq-a" id="faqA"></div>
+    </div>
+  </div>
 
   <div class="settings-tip" id="settingsTip" role="dialog" aria-label="Settings tip" hidden>
     <button class="settings-tip-close" id="settingsTipClose" type="button" aria-label="Close tip">✕</button>
@@ -1684,7 +1792,7 @@
     window.addEventListener('click', (e) => {
       const pats = settings.patterns;
       if (!(pats.includes('note') && pats.includes('w') && pats.length === 2)) return;
-      if (e.target.closest('a, button, input, label, select, textarea, nav, .card, .settings-card, .settings-tip, .seq-view, .games-view')) return;
+      if (e.target.closest('a, button, input, label, select, textarea, nav, .card, .settings-card, .settings-tip, .seq-view, .games-view, .ai-panel, .ai-fab')) return;
 
       const now = performance.now();
       if (now - lastEmptyClick > 2000) emptyClicks = 0;
@@ -1785,6 +1893,117 @@
     window.addEventListener('resize', positionTip);
     window.addEventListener('scroll', positionTip, { passive: true });
     window.addEventListener('load', positionTip);
+
+// ---------- Questions about Waretachi ----------
+    const FAQ = [
+      { q: 'Who is Waretachi?', a: 'Waretachi is a music producer and artist. Explore the Projects section to hear the music.' },
+      { q: 'What kind of music does Waretachi make?', a: 'The best way to hear the style is to listen on SoundCloud or YouTube, which are linked at the bottom of the page.' },
+      { q: 'Where can I listen to Waretachi\'s music?', a: 'Listen on SoundCloud (soundcloud.com/waretachi) and YouTube (youtube.com/@waretachi).' },
+      { q: 'Is Waretachi on Spotify?', a: 'The main links are SoundCloud and YouTube. For other platforms, email waretachimail@gmail.com.' },
+      { q: 'What is the newest release?', a: 'The latest releases are shown in the Projects section on the home page.' },
+      { q: 'Are new releases coming soon?', a: 'Follow Waretachi on SoundCloud and YouTube to hear about new releases first.' },
+      { q: 'Where can I download the music?', a: 'Each project card has its own link. Download options depend on the platform, so email waretachimail@gmail.com if you are unsure.' },
+      { q: 'Can I use Waretachi\'s music in my video?', a: 'For permission to use the music in videos or other projects, email waretachimail@gmail.com.' },
+      { q: 'Can I remix Waretachi\'s songs?', a: 'For remix permission, email waretachimail@gmail.com with your idea.' },
+      { q: 'Does Waretachi sell vinyl or CDs?', a: 'There is no shop on this site yet. Email waretachimail@gmail.com for questions about physical releases.' },
+      { q: 'How many albums or EPs are there?', a: 'All the releases are in the Projects section, and the full catalog is on SoundCloud and YouTube.' },
+      { q: 'What software does Waretachi use?', a: 'This is not listed on the site yet. Email waretachimail@gmail.com if you want to know more.' },
+      { q: 'What instruments are used?', a: 'The sound is best heard in the music itself. For specifics, email waretachimail@gmail.com.' },
+      { q: 'Does Waretachi produce for other artists?', a: 'For production requests, email waretachimail@gmail.com with details about your project.' },
+      { q: 'Is Waretachi open to collaborations?', a: 'Yes, collaborations are welcome. Email waretachimail@gmail.com with your idea.' },
+      { q: 'Can I send a demo?', a: 'For demos and submissions, email waretachimail@gmail.com.' },
+      { q: 'Does Waretachi take commissions?', a: 'For commission requests, email waretachimail@gmail.com with what you have in mind.' },
+      { q: 'How do I book Waretachi for a show?', a: 'Email waretachimail@gmail.com with the date, venue, and details of the event.' },
+      { q: 'Does Waretachi perform live?', a: 'Check SoundCloud and YouTube for updates, or email waretachimail@gmail.com for live booking questions.' },
+      { q: 'Where are the next shows?', a: 'Upcoming shows are not listed on the site yet. Email waretachimail@gmail.com for the latest information.' },
+      { q: 'How do I get tickets?', a: 'Ticket information will be shared on Waretachi\'s social pages. Email waretachimail@gmail.com for specifics.' },
+      { q: 'Does Waretachi do interviews?', a: 'For interviews and press requests, email waretachimail@gmail.com.' },
+      { q: 'Can I feature Waretachi on my blog or podcast?', a: 'Yes, email waretachimail@gmail.com to talk about it.' },
+      { q: 'How do I contact Waretachi?', a: 'Email waretachimail@gmail.com, or use the Contact section at the bottom of the page.' },
+      { q: 'What is the email address?', a: 'waretachimail@gmail.com' },
+      { q: 'How long does a reply take?', a: 'Waretachi replies as soon as possible. Please allow a few days.' },
+      { q: 'Is there a phone number?', a: 'No phone number is listed. Email is the best way to reach Waretachi.' },
+      { q: 'Where is Waretachi based?', a: 'Location details are not listed on the site. Email waretachimail@gmail.com for more information.' },
+      { q: 'What social media accounts are there?', a: 'The links are SoundCloud (soundcloud.com/waretachi) and YouTube (youtube.com/@waretachi).' },
+      { q: 'Is there an Instagram?', a: 'Instagram is not linked on the site right now. Check SoundCloud and YouTube for updates.' },
+      { q: 'Is there a newsletter?', a: 'There is no newsletter yet. Follow on SoundCloud and YouTube for updates.' },
+      { q: 'Can I leave feedback about the website?', a: 'Yes! Email waretachimail@gmail.com with your thoughts.' },
+      { q: 'What is the Games section?', a: 'Games includes the Sequencer, a chiptune music tool you can use right in your browser.' },
+      { q: 'How do I use the Sequencer?', a: 'Choose an instrument for each of the 10 tracks, click the cells to place sounds, and press Play.' },
+      { q: 'How long can a Sequencer song be?', a: 'Up to 30 seconds.' },
+      { q: 'How do I download my Sequencer song?', a: 'Press Download MP3. The first download needs an internet connection.' },
+      { q: 'Can I save my Sequencer songs?', a: 'Yes. Name your sequence and press Save. You can load or delete saved sequences later.' },
+      { q: 'Are my saved songs shared with anyone?', a: 'No. Saved sequences stay in your own browser.' },
+      { q: 'How do I change the theme?', a: 'Go to Settings and pick a color under Theme. You can also choose Custom.' },
+      { q: 'How do I turn on dark mode?', a: 'Go to Settings and switch on Dark mode.' },
+      { q: 'Can I turn off the animations?', a: 'Yes. In Settings, switch off Theme animation.' },
+      { q: 'What are the background patterns?', a: 'In Settings under Pattern, you can pick up to 2 of Dot, Square, Star, Hexagon, Bee, Music note, Octagon, or W.' },
+      { q: 'How does the background react to my mouse?', a: 'In Settings under Pattern reaction, choose Liquify, Blur, Move, Off, or Custom to set your own mix.' },
+      { q: 'Why is the site slow on my phone?', a: 'The Blur reaction can be heavy on older phones. Try Move or Off in Settings, or turn patterns off.' },
+      { q: 'Is the website free?', a: 'Yes, the site is free to browse.' },
+      { q: 'Does the site save my data?', a: 'Settings and Sequencer saves are stored only in your browser, not on a server.' },
+      { q: 'Is there an easter egg?', a: 'Maybe! Try combining patterns and clicking around in Settings to find out.' }
+    ];
+    const OTHER_TEXT = 'Thanks for asking! I don\'t have an answer for that one here, but Waretachi would love to hear from you. Email waretachimail@gmail.com and they\'ll get back to you as soon as they can.';
+
+    const aiFab = document.getElementById('aiFab');
+    const faqPanel = document.getElementById('faqPanel');
+    const faqList = document.getElementById('faqList');
+    const faqAnswer = document.getElementById('faqAnswer');
+    const faqQ = document.getElementById('faqQ');
+    const faqA = document.getElementById('faqA');
+
+    function showListView() {
+      faqList.hidden = false;
+      faqAnswer.hidden = true;
+    }
+    function showAnswerView(question) {
+      faqList.hidden = true;
+      faqAnswer.hidden = false;
+      faqQ.textContent = question;
+    }
+
+    function buildFaqList() {
+      faqList.innerHTML = '';
+      FAQ.forEach((item) => {
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.className = 'faq-item';
+        btn.textContent = item.q;
+        btn.addEventListener('click', () => {
+          showAnswerView(item.q);
+          faqA.textContent = item.a;
+        });
+        faqList.appendChild(btn);
+      });
+
+      const other = document.createElement('button');
+      other.type = 'button';
+      other.className = 'faq-item other';
+      other.textContent = 'Other';
+      other.addEventListener('click', () => {
+        showAnswerView('Something else?');
+        faqA.innerHTML = '';
+        const p = document.createElement('p');
+        p.textContent = OTHER_TEXT;
+        const link = document.createElement('a');
+        link.href = 'mailto:waretachimail@gmail.com';
+        link.textContent = 'Email waretachimail@gmail.com';
+        faqA.append(p, link);
+      });
+      faqList.appendChild(other);
+    }
+
+    function setFaqOpen(open) {
+      faqPanel.hidden = !open;
+      aiFab.setAttribute('aria-expanded', String(open));
+      if (open) showListView();
+    }
+    aiFab.addEventListener('click', () => setFaqOpen(faqPanel.hidden));
+    document.getElementById('aiClose').addEventListener('click', () => setFaqOpen(false));
+    document.getElementById('faqBack').addEventListener('click', showListView);
+
+    buildFaqList();
 
 // ---------- Sequencer ----------
     const INSTRUMENTS = [
