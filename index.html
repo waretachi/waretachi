@@ -680,6 +680,141 @@
       to { opacity: 1; transform: translateY(0); }
     }
 
+    /* Games and Sequencer */
+    .games-view, .seq-view {
+      min-height: 100vh;
+      padding: 140px 6% 80px;
+      display: flex;
+      justify-content: center;
+      align-items: flex-start;
+      animation: fadeUp 0.8s var(--ease) both;
+    }
+    .games-inner, .seq-wrap { width: 100%; max-width: 980px; }
+    .games-inner h2, .seq-wrap h2 {
+      font-size: clamp(2rem, 5vw, 2.6rem);
+      font-weight: 800;
+      color: var(--heading);
+      letter-spacing: -1px;
+      margin: 8px 0 12px;
+    }
+    .games-inner > p { color: var(--muted); margin-bottom: 32px; }
+    .games-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 24px; }
+    .game-card {
+      display: block;
+      background: var(--surface);
+      border-radius: var(--radius);
+      padding: 28px;
+      text-decoration: none;
+      color: var(--text);
+      box-shadow: var(--shadow);
+      border: 1px solid rgba(var(--accent-rgb), 0.1);
+      transition: transform 0.5s var(--ease), box-shadow 0.5s var(--ease);
+    }
+    .game-card:hover { transform: translateY(-8px); box-shadow: 0 22px 44px rgba(var(--accent-rgb), 0.2); }
+    .game-icon { font-size: 2.6rem; display: block; margin-bottom: 14px; }
+    .game-card h3 { color: var(--heading); font-size: 1.35rem; margin-bottom: 6px; }
+    .game-card p { color: var(--muted); font-size: 0.95rem; }
+
+    .seq-controls {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 16px 22px;
+      background: var(--surface);
+      padding: 20px;
+      border-radius: var(--radius);
+      box-shadow: var(--shadow);
+      margin-bottom: 22px;
+    }
+    .seq-controls label { display: flex; align-items: center; gap: 10px; color: var(--text); font-size: 0.95rem; }
+    .seq-controls input[type="range"] { accent-color: var(--accent-500); width: 140px; }
+    .seq-val { min-width: 48px; color: var(--muted); }
+    .seq-controls .btn { padding: 11px 20px; font-size: 0.95rem; }
+    .seq-board {
+      background: var(--surface);
+      border-radius: var(--radius);
+      padding: 18px;
+      box-shadow: var(--shadow);
+      overflow-x: auto;
+      margin-bottom: 22px;
+    }
+    .seq-track { display: flex; align-items: center; gap: 14px; margin-bottom: 10px; min-width: max-content; }
+    .seq-track:last-child { margin-bottom: 0; }
+    .seq-label { width: 62px; font-size: 0.85rem; font-weight: 600; color: var(--muted); }
+    .seq-inst {
+      font-family: inherit;
+      font-size: 0.9rem;
+      padding: 6px 10px;
+      border-radius: 10px;
+      border: 1px solid rgba(var(--accent-rgb), 0.25);
+      background: var(--bg);
+      color: var(--text);
+      width: 150px;
+    }
+    .seq-steps { display: flex; gap: 3px; }
+    .cell {
+      width: 16px;
+      height: 26px;
+      flex-shrink: 0;
+      border: none;
+      padding: 0;
+      border-radius: 5px;
+      background: rgba(var(--accent-rgb), 0.12);
+      cursor: pointer;
+      transition: transform 0.2s var(--ease), background 0.2s ease;
+    }
+    .cell:hover { transform: scale(1.12); }
+    .cell.beat-start { margin-left: 8px; }
+    .cell.on { background: var(--accent-500); box-shadow: 0 2px 8px rgba(var(--accent-rgb), 0.35); }
+    .cell.now { outline: 2px solid var(--heading); outline-offset: 1px; }
+    .seq-saves {
+      background: var(--surface);
+      padding: 20px;
+      border-radius: var(--radius);
+      box-shadow: var(--shadow);
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+    .seq-save-row { display: flex; gap: 10px; flex-wrap: wrap; }
+    .seq-save-row input[type="text"] {
+      flex: 1;
+      min-width: 180px;
+      font-family: inherit;
+      font-size: 1rem;
+      padding: 12px 16px;
+      border-radius: 999px;
+      border: 1px solid rgba(var(--accent-rgb), 0.3);
+      background: var(--bg);
+      color: var(--text);
+    }
+    .seq-saved-list { display: flex; flex-direction: column; gap: 8px; }
+    .seq-saved-item {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 10px 14px;
+      border-radius: 12px;
+      background: var(--bg);
+      color: var(--text);
+    }
+    .seq-saved-item .mini {
+      font-family: inherit;
+      font-size: 0.85rem;
+      padding: 6px 12px;
+      border-radius: 999px;
+      border: none;
+      cursor: pointer;
+      background: var(--mint);
+      color: var(--heading);
+      transition: transform 0.3s var(--ease);
+    }
+    .seq-saved-item .mini:hover { transform: translateY(-2px); }
+    .seq-saved-item .mini.danger { background: #f6d5d5; color: #8a2a2a; }
+    .seq-status { color: var(--muted); font-size: 0.9rem; min-height: 1.2em; }
+    .seq-empty { color: var(--muted); font-size: 0.9rem; }
+
     /* Pattern option chips */
     .chip-options { display: flex; flex-wrap: wrap; align-items: flex-start; gap: 10px; margin-top: 18px; }
     .chip {
@@ -753,6 +888,7 @@
       <li><a href="#projects">Projects</a></li>
       <li><a href="#about">About</a></li>
       <li><a href="#contact">Contact</a></li>
+      <li><a href="#games" id="gamesLink">Games</a></li>
       <li><a href="#settings" id="settingsLink">Settings</a></li>
     </ul>
   </nav>
@@ -958,6 +1094,48 @@
     </div>
   </main>
 
+  <!-- GAMES VIEW -->
+  <main id="gamesView" class="games-view" hidden>
+    <div class="games-inner">
+      <h2>Games</h2>
+      <p>Pick a game to play.</p>
+      <div class="games-grid">
+        <a href="#sequencer" class="game-card">
+          <span class="game-icon" aria-hidden="true">🎹</span>
+          <h3>Sequencer</h3>
+          <p>Make chiptune music and download it as an MP3.</p>
+        </a>
+      </div>
+    </div>
+  </main>
+
+  <!-- SEQUENCER VIEW -->
+  <main id="sequencerView" class="seq-view" hidden>
+    <div class="seq-wrap">
+      <a href="#games" class="back-link">← Back to games</a>
+      <h2>Sequencer</h2>
+
+      <div class="seq-controls">
+        <button class="btn btn-primary" id="seqPlay" type="button">Play</button>
+        <label>BPM <input type="range" id="seqBpm" min="60" max="200" value="120"><span class="seq-val" id="seqBpmVal">120</span></label>
+        <label>Length <input type="range" id="seqLen" min="1" max="30" value="8"><span class="seq-val" id="seqLenVal">8 s</span></label>
+        <button class="btn btn-outline" id="seqClear" type="button">Clear</button>
+        <button class="btn btn-outline" id="seqDownload" type="button">Download MP3</button>
+      </div>
+
+      <div class="seq-board"><div id="seqTracks"></div></div>
+
+      <div class="seq-saves">
+        <div class="seq-save-row">
+          <input type="text" id="seqName" maxlength="40" placeholder="Name this sequence">
+          <button class="btn btn-primary" id="seqSave" type="button">Save</button>
+        </div>
+        <div class="seq-saved-list" id="seqSavedList"></div>
+        <p class="seq-status" id="seqStatus"></p>
+      </div>
+    </div>
+  </main>
+
   <div class="settings-tip" id="settingsTip" role="dialog" aria-label="Settings tip" hidden>
     <button class="settings-tip-close" id="settingsTipClose" type="button" aria-label="Close tip">✕</button>
     <p>You can change animations, themes, patterns and pattern reactions here!</p>
@@ -1113,29 +1291,35 @@
       saveSettings();
     });
 
-    // Simple routing between home and settings
+    // Simple routing between home, settings, games and the sequencer
     const homeView = document.getElementById('homeView');
     const settingsView = document.getElementById('settingsView');
+    const gamesView = document.getElementById('gamesView');
+    const sequencerView = document.getElementById('sequencerView');
     const settingsLink = document.getElementById('settingsLink');
-    let wasOnSettings = false;
+    const gamesLink = document.getElementById('gamesLink');
+    const views = { home: homeView, settings: settingsView, games: gamesView, sequencer: sequencerView };
+    let currentView = 'home';
 
     function route() {
       const hash = location.hash;
-      const onSettings = hash === '#settings';
+      const target = ['#settings', '#games', '#sequencer'].includes(hash) ? hash.slice(1) : 'home';
 
-      homeView.hidden = onSettings;
-      settingsView.hidden = !onSettings;
-      settingsLink.classList.toggle('active', onSettings);
+      Object.entries(views).forEach(([name, el]) => { el.hidden = name !== target; });
+      settingsLink.classList.toggle('active', target === 'settings');
+      gamesLink.classList.toggle('active', target === 'games' || target === 'sequencer');
 
-      if (onSettings) {
+      if (currentView === 'sequencer' && target !== 'sequencer' && seq.playing) stopSeq();
+
+      if (target !== 'home') {
         window.scrollTo({ top: 0 });
       } else if (hash.length > 1) {
-        const target = document.querySelector(hash);
-        if (target) target.scrollIntoView({ behavior: 'smooth' });
-      } else if (wasOnSettings) {
+        const el = document.querySelector(hash);
+        if (el) el.scrollIntoView({ behavior: 'smooth' });
+      } else if (currentView !== 'home') {
         window.scrollTo({ top: 0 });
       }
-      wasOnSettings = onSettings;
+      currentView = target;
     }
     window.addEventListener('hashchange', route);
 
@@ -1500,7 +1684,7 @@
     window.addEventListener('click', (e) => {
       const pats = settings.patterns;
       if (!(pats.includes('note') && pats.includes('w') && pats.length === 2)) return;
-      if (e.target.closest('a, button, input, label, select, textarea, nav, .card, .settings-card, .settings-tip')) return;
+      if (e.target.closest('a, button, input, label, select, textarea, nav, .card, .settings-card, .settings-tip, .seq-view, .games-view')) return;
 
       const now = performance.now();
       if (now - lastEmptyClick > 2000) emptyClicks = 0;
@@ -1601,6 +1785,457 @@
     window.addEventListener('resize', positionTip);
     window.addEventListener('scroll', positionTip, { passive: true });
     window.addEventListener('load', positionTip);
+
+// ---------- Sequencer ----------
+    const INSTRUMENTS = [
+      ['chiptune', 'Chiptune sound'], ['drum', 'Drum'], ['cymbal', 'Cymbal'], ['kick', 'Kick'],
+      ['bell', 'Bell'], ['retro', 'Retro sound'], ['hit', 'Hit'], ['vocal', 'Vocal'], ['wow', 'Wow']
+    ];
+    const TRACK_COUNT = 10;
+    const MAX_STEPS = 400;
+    const DEFAULT_INSTRUMENTS = ['kick', 'chiptune', 'drum', 'cymbal', 'bell', 'retro', 'hit', 'vocal', 'wow', 'chiptune'];
+    const SAVE_KEY = 'waretachi-sequences';
+
+    const seq = {
+      bpm: 120,
+      seconds: 8,
+      playing: false,
+      tracks: Array.from({ length: TRACK_COUNT }, (_, i) => ({
+        instrument: DEFAULT_INSTRUMENTS[i],
+        steps: new Array(MAX_STEPS).fill(0)
+      }))
+    };
+
+    let seqCtx = null;
+    let seqTimer = null;
+    let seqNextTime = 0;
+    let seqPlayStep = 0;
+    let seqRows = [];
+
+    function stepDur() { return 60 / seq.bpm / 4; }            // one 16th note
+    function stepCount() { return Math.max(1, Math.min(MAX_STEPS, Math.round(seq.seconds / stepDur()))); }
+
+    // ----- Sounds (synthesised with Web Audio, so no sound files are needed) -----
+    const noiseCache = new WeakMap();
+    function sfxNoise(ctx) {
+      let buf = noiseCache.get(ctx);
+      if (!buf) {
+        buf = ctx.createBuffer(1, ctx.sampleRate, ctx.sampleRate);
+        const d = buf.getChannelData(0);
+        for (let i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1;
+        noiseCache.set(ctx, buf);
+      }
+      return buf;
+    }
+    function sfxEnv(g, t, peak, dur, attack) {
+      g.gain.setValueAtTime(0.0001, t);
+      g.gain.exponentialRampToValueAtTime(peak, t + attack);
+      g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
+    }
+    function sfxVoice(ctx, dest, type, f0, f1, t, dur, peak, attack = 0.004) {
+      const g = ctx.createGain();
+      g.connect(dest);
+      const o = ctx.createOscillator();
+      o.type = type;
+      o.frequency.setValueAtTime(f0, t);
+      if (f1 !== f0) o.frequency.exponentialRampToValueAtTime(f1, t + dur);
+      o.connect(g);
+      sfxEnv(g, t, peak, dur, attack);
+      o.start(t);
+      o.stop(t + dur + 0.05);
+    }
+    function sfxNoiseHit(ctx, dest, filterType, freq, t, dur, peak) {
+      const g = ctx.createGain();
+      const f = ctx.createBiquadFilter();
+      f.type = filterType;
+      f.frequency.value = freq;
+      const src = ctx.createBufferSource();
+      src.buffer = sfxNoise(ctx);
+      src.connect(f);
+      f.connect(g);
+      g.connect(dest);
+      sfxEnv(g, t, peak, dur, 0.002);
+      src.start(t);
+      src.stop(t + dur + 0.05);
+    }
+
+    function playInstrument(ctx, dest, name, t) {
+      switch (name) {
+        case 'chiptune':
+          sfxVoice(ctx, dest, 'square', 660, 660, t, 0.2, 0.18);
+          break;
+        case 'drum':
+          sfxNoiseHit(ctx, dest, 'highpass', 1200, t, 0.18, 0.8);
+          sfxVoice(ctx, dest, 'triangle', 190, 120, t, 0.12, 0.5);
+          break;
+        case 'cymbal':
+          sfxNoiseHit(ctx, dest, 'highpass', 6000, t, 0.6, 0.35);
+          break;
+        case 'kick':
+          sfxVoice(ctx, dest, 'sine', 150, 45, t, 0.45, 1.0, 0.002);
+          break;
+        case 'bell':
+          sfxVoice(ctx, dest, 'sine', 880, 880, t, 1.6, 0.25, 0.002);
+          sfxVoice(ctx, dest, 'sine', 880 * 2.76, 880 * 2.76, t, 1.0, 0.12, 0.002);
+          sfxVoice(ctx, dest, 'sine', 880 * 5.4, 880 * 5.4, t, 0.5, 0.05, 0.002);
+          break;
+        case 'retro':
+          sfxVoice(ctx, dest, 'square', 1200, 200, t, 0.25, 0.25, 0.002);
+          break;
+        case 'hit':
+          sfxNoiseHit(ctx, dest, 'lowpass', 900, t, 0.3, 0.8);
+          sfxVoice(ctx, dest, 'sine', 90, 40, t, 0.15, 0.6, 0.002);
+          break;
+        case 'vocal': {
+          // "ba": a buzzing sawtooth shaped by two vowel filters
+          const g = ctx.createGain();
+          g.connect(dest);
+          g.gain.setValueAtTime(0.0001, t);
+          g.gain.exponentialRampToValueAtTime(0.5, t + 0.03);
+          g.gain.setValueAtTime(0.5, t + 0.18);
+          g.gain.exponentialRampToValueAtTime(0.0001, t + 0.32);
+          const o = ctx.createOscillator();
+          o.type = 'sawtooth';
+          o.frequency.setValueAtTime(260, t);
+          o.frequency.exponentialRampToValueAtTime(190, t + 0.3);
+          [800, 1300].forEach((freq) => {
+            const bp = ctx.createBiquadFilter();
+            bp.type = 'bandpass';
+            bp.frequency.value = freq;
+            bp.Q.value = 4;
+            o.connect(bp);
+            bp.connect(g);
+          });
+          o.start(t);
+          o.stop(t + 0.35);
+          break;
+        }
+        case 'wow': {
+          // "ooooo": a rising sawtooth through a low-pass filter
+          const g = ctx.createGain();
+          const lp = ctx.createBiquadFilter();
+          lp.type = 'lowpass';
+          lp.frequency.value = 700;
+          g.connect(dest);
+          lp.connect(g);
+          const o = ctx.createOscillator();
+          o.type = 'sawtooth';
+          o.frequency.setValueAtTime(300, t);
+          o.frequency.exponentialRampToValueAtTime(400, t + 0.9);
+          o.connect(lp);
+          sfxEnv(g, t, 0.45, 0.9, 0.12);
+          o.start(t);
+          o.stop(t + 1.0);
+          break;
+        }
+      }
+    }
+
+    // ----- Playback -----
+    function getSeqCtx() {
+      if (!seqCtx) seqCtx = new (window.AudioContext || window.webkitAudioContext)();
+      if (seqCtx.state === 'suspended') seqCtx.resume();
+      return seqCtx;
+    }
+
+    function showPlayhead(step) {
+      if (!seq.playing && step !== -1) return;
+      document.querySelectorAll('.cell.now').forEach((c) => c.classList.remove('now'));
+      if (step < 0) return;
+      seqRows.forEach((row) => {
+        const c = row.children[step];
+        if (c) c.classList.add('now');
+      });
+    }
+
+    function seqScheduler() {
+      const ctx = seqCtx;
+      const sd = stepDur();
+      const n = stepCount();
+      while (seqNextTime < ctx.currentTime + 0.12) {
+        seqPlayStep = seqPlayStep % n;
+        const step = seqPlayStep;
+        seq.tracks.forEach((tr) => {
+          if (tr.steps[step]) playInstrument(ctx, ctx.destination, tr.instrument, seqNextTime);
+        });
+        const delay = Math.max(0, (seqNextTime - ctx.currentTime) * 1000);
+        setTimeout(() => showPlayhead(step), delay);
+        seqNextTime += sd;
+        seqPlayStep = (step + 1) % n;
+      }
+    }
+
+    function updatePlayButton() {
+      document.getElementById('seqPlay').textContent = seq.playing ? 'Stop' : 'Play';
+    }
+
+    function startSeq() {
+      const ctx = getSeqCtx();
+      seq.playing = true;
+      seqPlayStep = 0;
+      seqNextTime = ctx.currentTime + 0.06;
+      seqTimer = setInterval(seqScheduler, 25);
+      updatePlayButton();
+    }
+
+    function stopSeq() {
+      seq.playing = false;
+      clearInterval(seqTimer);
+      seqTimer = null;
+      showPlayhead(-1);
+      updatePlayButton();
+    }
+
+    // ----- Board -----
+    const seqTracksEl = document.getElementById('seqTracks');
+
+    function buildBoard() {
+      seqTracksEl.innerHTML = '';
+      seqRows = [];
+      const n = stepCount();
+
+      seq.tracks.forEach((tr, ti) => {
+        const row = document.createElement('div');
+        row.className = 'seq-track';
+
+        const label = document.createElement('span');
+        label.className = 'seq-label';
+        label.textContent = 'Track ' + (ti + 1);
+
+        const sel = document.createElement('select');
+        sel.className = 'seq-inst';
+        INSTRUMENTS.forEach(([value, text]) => {
+          const opt = document.createElement('option');
+          opt.value = value;
+          opt.textContent = text;
+          if (value === tr.instrument) opt.selected = true;
+          sel.appendChild(opt);
+        });
+        sel.addEventListener('change', () => {
+          tr.instrument = sel.value;
+          const ctx = getSeqCtx();
+          playInstrument(ctx, ctx.destination, tr.instrument, ctx.currentTime);
+        });
+
+        const steps = document.createElement('div');
+        steps.className = 'seq-steps';
+        for (let s = 0; s < n; s++) {
+          const cell = document.createElement('button');
+          cell.type = 'button';
+          cell.className = 'cell' + (tr.steps[s] ? ' on' : '') + (s > 0 && s % 4 === 0 ? ' beat-start' : '');
+          cell.setAttribute('aria-label', 'Track ' + (ti + 1) + ', step ' + (s + 1));
+          cell.addEventListener('click', () => {
+            tr.steps[s] = tr.steps[s] ? 0 : 1;
+            cell.classList.toggle('on', !!tr.steps[s]);
+          });
+          steps.appendChild(cell);
+        }
+
+        row.append(label, sel, steps);
+        seqTracksEl.appendChild(row);
+        seqRows.push(steps);
+      });
+    }
+
+    // ----- Controls -----
+    const bpmInput = document.getElementById('seqBpm');
+    const lenInput = document.getElementById('seqLen');
+
+    function syncSeqControls() {
+      bpmInput.value = seq.bpm;
+      document.getElementById('seqBpmVal').textContent = seq.bpm + ' BPM';
+      lenInput.value = seq.seconds;
+      document.getElementById('seqLenVal').textContent = seq.seconds + ' s';
+    }
+
+    bpmInput.addEventListener('input', () => {
+      seq.bpm = Number(bpmInput.value);
+      document.getElementById('seqBpmVal').textContent = seq.bpm + ' BPM';
+    });
+    bpmInput.addEventListener('change', buildBoard);
+
+    lenInput.addEventListener('input', () => {
+      seq.seconds = Number(lenInput.value);
+      document.getElementById('seqLenVal').textContent = seq.seconds + ' s';
+    });
+    lenInput.addEventListener('change', buildBoard);
+
+    document.getElementById('seqPlay').addEventListener('click', () => {
+      if (seq.playing) stopSeq();
+      else startSeq();
+    });
+
+    document.getElementById('seqClear').addEventListener('click', () => {
+      seq.tracks.forEach((tr) => { tr.steps = new Array(MAX_STEPS).fill(0); });
+      buildBoard();
+    });
+
+    // ----- Saving -----
+    const seqStatus = document.getElementById('seqStatus');
+    const seqSavedList = document.getElementById('seqSavedList');
+
+    function readSaves() {
+      try { return JSON.parse(localStorage.getItem(SAVE_KEY) || '[]'); } catch (e) { return []; }
+    }
+    function writeSaves(list) {
+      try { localStorage.setItem(SAVE_KEY, JSON.stringify(list)); } catch (e) {}
+    }
+    function serializeSeq(name) {
+      return {
+        name,
+        bpm: seq.bpm,
+        seconds: seq.seconds,
+        tracks: seq.tracks.map((tr) => ({ instrument: tr.instrument, steps: tr.steps.map((v) => (v ? '1' : '0')).join('') }))
+      };
+    }
+    function applySave(item) {
+      seq.bpm = item.bpm;
+      seq.seconds = item.seconds;
+      seq.tracks.forEach((tr, i) => {
+        const src = item.tracks[i];
+        const arr = new Array(MAX_STEPS).fill(0);
+        if (src) {
+          tr.instrument = src.instrument;
+          for (let k = 0; k < Math.min(src.steps.length, MAX_STEPS); k++) arr[k] = src.steps[k] === '1' ? 1 : 0;
+        }
+        tr.steps = arr;
+      });
+      syncSeqControls();
+      buildBoard();
+    }
+
+    function renderSaved() {
+      const list = readSaves();
+      seqSavedList.innerHTML = '';
+      if (!list.length) {
+        const p = document.createElement('p');
+        p.className = 'seq-empty';
+        p.textContent = 'No saved sequences yet.';
+        seqSavedList.appendChild(p);
+        return;
+      }
+      list.forEach((item, idx) => {
+        const row = document.createElement('div');
+        row.className = 'seq-saved-item';
+        const name = document.createElement('span');
+        name.textContent = item.name;
+        const load = document.createElement('button');
+        load.type = 'button';
+        load.className = 'mini';
+        load.textContent = 'Load';
+        load.addEventListener('click', () => {
+          applySave(item);
+          seqStatus.textContent = 'Loaded "' + item.name + '".';
+        });
+        const del = document.createElement('button');
+        del.type = 'button';
+        del.className = 'mini danger';
+        del.textContent = 'Delete';
+        del.addEventListener('click', () => {
+          const next = readSaves();
+          next.splice(idx, 1);
+          writeSaves(next);
+          renderSaved();
+          seqStatus.textContent = 'Deleted "' + item.name + '".';
+        });
+        const btns = document.createElement('div');
+        btns.style.display = 'flex';
+        btns.style.gap = '8px';
+        btns.append(load, del);
+        row.append(name, btns);
+        seqSavedList.appendChild(row);
+      });
+    }
+
+    document.getElementById('seqSave').addEventListener('click', () => {
+      const input = document.getElementById('seqName');
+      const name = input.value.trim() || ('Sequence ' + (readSaves().length + 1));
+      const list = readSaves();
+      const existing = list.findIndex((x) => x.name === name);
+      const entry = serializeSeq(name);
+      if (existing >= 0) list[existing] = entry;
+      else list.push(entry);
+      writeSaves(list);
+      renderSaved();
+      seqStatus.textContent = 'Saved "' + name + '".';
+    });
+
+    // ----- MP3 export -----
+    function loadLame() {
+      return new Promise((resolve, reject) => {
+        if (window.lamejs) return resolve();
+        const sc = document.createElement('script');
+        sc.src = 'https://cdn.jsdelivr.net/npm/lamejs@1.2.1/lame.min.js';
+        sc.onload = () => resolve();
+        sc.onerror = () => reject(new Error('lamejs failed to load'));
+        document.head.appendChild(sc);
+      });
+    }
+
+    async function renderMp3Blob() {
+      const sr = 44100;
+      const sd = stepDur();
+      const n = stepCount();
+      const off = new OfflineAudioContext(1, Math.ceil((n * sd + 2) * sr), sr);
+      const master = off.createGain();
+      master.gain.value = 0.9;
+      master.connect(off.destination);
+
+      for (let s = 0; s < n; s++) {
+        seq.tracks.forEach((tr) => {
+          if (tr.steps[s]) playInstrument(off, master, tr.instrument, s * sd);
+        });
+      }
+      const buffer = await off.startRendering();
+
+      await loadLame();
+      const floats = buffer.getChannelData(0);
+      const pcm = new Int16Array(floats.length);
+      for (let i = 0; i < floats.length; i++) {
+        const v = Math.max(-1, Math.min(1, floats[i]));
+        pcm[i] = v < 0 ? v * 0x8000 : v * 0x7fff;
+      }
+
+      const enc = new lamejs.Mp3Encoder(1, sr, 128);
+      const chunks = [];
+      for (let i = 0; i < pcm.length; i += 1152) {
+        const c = enc.encodeBuffer(pcm.subarray(i, i + 1152));
+        if (c.length) chunks.push(c);
+      }
+      const end = enc.flush();
+      if (end.length) chunks.push(end);
+      return new Blob(chunks, { type: 'audio/mpeg' });
+    }
+
+    document.getElementById('seqDownload').addEventListener('click', async () => {
+      const btn = document.getElementById('seqDownload');
+      const rawName = document.getElementById('seqName').value.trim();
+      const fileName = (rawName.replace(/[^\w\- ]+/g, '') || 'sequence') + '.mp3';
+      btn.disabled = true;
+      seqStatus.textContent = 'Rendering MP3…';
+      try {
+        const blob = await renderMp3Blob();
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = fileName;
+        document.body.appendChild(a);
+        a.click();
+        a.remove();
+        setTimeout(() => URL.revokeObjectURL(url), 1000);
+        seqStatus.textContent = 'Downloaded ' + fileName + '.';
+      } catch (e) {
+        seqStatus.textContent = 'Could not create the MP3. Check your connection and try again.';
+      } finally {
+        btn.disabled = false;
+      }
+    });
+
+    // Initial sequencer setup
+    syncSeqControls();
+    buildBoard();
+    renderSaved();
+    updatePlayButton();
 
     // Initial setup
     document.getElementById('year').textContent = new Date().getFullYear();
