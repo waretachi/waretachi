@@ -584,6 +584,102 @@
       to { opacity: 1; transform: translateY(0); }
     }
 
+    /* Custom reaction sliders */
+    .custom-sliders {
+      margin-top: 18px;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+      padding: 18px;
+      border-radius: 16px;
+      background: var(--bg);
+    }
+    .slider-row {
+      display: grid;
+      grid-template-columns: 24px 64px 1fr 46px;
+      align-items: center;
+      gap: 10px;
+      opacity: 0;
+    }
+    .custom-sliders.open .slider-row {
+      animation: rowIn 0.6s var(--ease) var(--d, 0ms) forwards;
+    }
+    .gear {
+      width: 22px;
+      height: 22px;
+      color: var(--accent-500);
+      opacity: 0;
+    }
+    .custom-sliders.open .gear {
+      animation: gearTurn 0.9s var(--ease) var(--d, 0ms) both;
+    }
+    .slider-label { font-weight: 600; color: var(--text); font-size: 0.95rem; }
+    .slider-value { color: var(--muted); font-size: 0.9rem; text-align: right; }
+    .slider-range {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 100%;
+      height: 26px;
+      margin: 0;
+      background: transparent;
+      cursor: pointer;
+    }
+    .slider-range:focus { outline: none; }
+    .custom-sliders.open .slider-range {
+      animation: rangeIn 0.7s var(--ease) calc(var(--d, 0ms) + 300ms) both;
+    }
+    /* Track: a line that fills up to the ball and continues past it */
+    .slider-range::-webkit-slider-runnable-track {
+      height: 4px;
+      border-radius: 4px;
+      background: linear-gradient(90deg, var(--accent-500) 0 var(--fill, 50%), rgba(var(--accent-rgb), 0.2) var(--fill, 50%) 100%);
+    }
+    .slider-range::-moz-range-track {
+      height: 4px;
+      border-radius: 4px;
+      background: rgba(var(--accent-rgb), 0.2);
+    }
+    .slider-range::-moz-range-progress {
+      height: 4px;
+      border-radius: 4px;
+      background: var(--accent-500);
+    }
+    /* Thumb: the colored ball */
+    .slider-range::-webkit-slider-thumb {
+      -webkit-appearance: none;
+      width: 20px;
+      height: 20px;
+      margin-top: -8px;
+      border-radius: 50%;
+      background: radial-gradient(circle at 35% 35%, var(--accent-300), var(--accent-500));
+      border: 2px solid var(--surface);
+      box-shadow: 0 0 0 3px rgba(var(--accent-rgb), 0.25), 0 4px 10px rgba(0, 0, 0, 0.2);
+      transition: transform 0.3s var(--ease);
+    }
+    .slider-range::-moz-range-thumb {
+      width: 20px;
+      height: 20px;
+      border-radius: 50%;
+      background: radial-gradient(circle at 35% 35%, var(--accent-300), var(--accent-500));
+      border: 2px solid var(--surface);
+      box-shadow: 0 0 0 3px rgba(var(--accent-rgb), 0.25), 0 4px 10px rgba(0, 0, 0, 0.2);
+    }
+    .slider-range:hover::-webkit-slider-thumb,
+    .slider-range:active::-webkit-slider-thumb { transform: scale(1.15); }
+    @keyframes gearTurn {
+      0% { opacity: 0; transform: rotate(-270deg) scale(0.3); }
+      45% { opacity: 1; transform: rotate(0deg) scale(1); }
+      100% { opacity: 0; transform: rotate(120deg) scale(0.4); }
+    }
+    @keyframes rangeIn {
+      from { opacity: 0; transform: scaleX(0.3); }
+      to { opacity: 1; transform: scaleX(1); }
+    }
+    @keyframes rowIn {
+      from { opacity: 0; transform: translateY(8px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
     /* Pattern option chips */
     .chip-options { display: flex; flex-wrap: wrap; align-items: flex-start; gap: 10px; margin-top: 18px; }
     .chip {
@@ -833,6 +929,28 @@
           <button class="chip" data-reaction="blur" type="button">Blur*</button>
           <button class="chip" data-reaction="move" type="button">Move</button>
           <button class="chip" data-reaction="off" type="button">Off</button>
+          <button class="chip" data-reaction="custom" type="button">Custom</button>
+        </div>
+
+        <div class="custom-sliders" id="customSliders" hidden>
+          <div class="slider-row" style="--d: 0ms">
+            <svg class="gear" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="7.5" fill="none" stroke="currentColor" stroke-width="4" stroke-dasharray="3 2.4"/><circle cx="12" cy="12" r="4" fill="none" stroke="currentColor" stroke-width="2"/></svg>
+            <span class="slider-label">Blur</span>
+            <input class="slider-range" type="range" min="1" max="100" value="50" data-mix="blur" aria-label="Blur amount">
+            <span class="slider-value" id="val-blur">50%</span>
+          </div>
+          <div class="slider-row" style="--d: 120ms">
+            <svg class="gear" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="7.5" fill="none" stroke="currentColor" stroke-width="4" stroke-dasharray="3 2.4"/><circle cx="12" cy="12" r="4" fill="none" stroke="currentColor" stroke-width="2"/></svg>
+            <span class="slider-label">Move</span>
+            <input class="slider-range" type="range" min="1" max="100" value="50" data-mix="move" aria-label="Move amount">
+            <span class="slider-value" id="val-move">50%</span>
+          </div>
+          <div class="slider-row" style="--d: 240ms">
+            <svg class="gear" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="7.5" fill="none" stroke="currentColor" stroke-width="4" stroke-dasharray="3 2.4"/><circle cx="12" cy="12" r="4" fill="none" stroke="currentColor" stroke-width="2"/></svg>
+            <span class="slider-label">Liquify</span>
+            <input class="slider-range" type="range" min="1" max="100" value="50" data-mix="liquify" aria-label="Liquify amount">
+            <span class="slider-value" id="val-liquify">50%</span>
+          </div>
         </div>
       </div>
 
@@ -871,7 +989,7 @@
     }
 
     // Load and save settings
-    let settings = { dark: false, theme: 'green', custom: '#7c5cff', patterns: [], reaction: 'move', themeAnim: true, themeAnimStyle: 'paint', tipDismissed: false };
+    let settings = { dark: false, theme: 'green', custom: '#7c5cff', patterns: [], reaction: 'move', themeAnim: true, themeAnimStyle: 'paint', tipDismissed: false, reactionMix: { blur: 50, move: 50, liquify: 50 } };
     try {
       settings = Object.assign(settings, JSON.parse(localStorage.getItem(STORAGE_KEY) || '{}'));
     } catch (e) {}
@@ -938,6 +1056,13 @@
       });
       document.querySelectorAll('[data-reaction]').forEach(btn => {
         btn.classList.toggle('active', btn.dataset.reaction === settings.reaction);
+      });
+      document.getElementById('customSliders').hidden = settings.reaction !== 'custom';
+      document.querySelectorAll('[data-mix]').forEach((inp) => {
+        const v = settings.reactionMix[inp.dataset.mix];
+        inp.value = v;
+        inp.style.setProperty('--fill', ((v - 1) / 99 * 100) + '%');
+        document.getElementById('val-' + inp.dataset.mix).textContent = v + '%';
       });
     }
 
@@ -1146,18 +1271,40 @@
       }
     }
 
+    // Pattern swap transitions: removed shapes spin and shrink, new shapes grow and spin a little
+    const TRANS_MS = 480;
+    let transitions = [];
+
+    function layoutOf(pats, parity) {
+      if (!pats.length) return null;
+      return pats.length === 2 ? pats[parity] : pats[0];
+    }
+
+    function startPatternTransitions(oldP, newP) {
+      if (reduceMotion) return;
+      const start = performance.now();
+      for (let parity = 0; parity < 2; parity++) {
+        const a = layoutOf(oldP, parity);
+        const b = layoutOf(newP, parity);
+        if (a === b) continue;
+        if (a) transitions.push({ name: a, parity, dir: 'out', start });
+        if (b) transitions.push({ name: b, parity, dir: 'in', start });
+      }
+    }
+
     function render(now) {
       requestAnimationFrame(render);
       pctx.clearRect(0, 0, W, H);
 
+      const nowMs = performance.now();
+      transitions = transitions.filter((tr) => nowMs - tr.start < TRANS_MS);
+
       const pats = settings.patterns;
-      if (!pats.length) return;
+      if (!pats.length && !transitions.length) return;
 
       const mode = reduceMotion ? 'off' : settings.reaction;
       const t = now / 1000;
-      const nowMs = performance.now();
 
-      // Smooth the cursor position so movement feels fluid
       pointer.cx += (pointer.x - pointer.cx) * 0.15;
       pointer.cy += (pointer.y - pointer.cy) * 0.15;
 
@@ -1165,22 +1312,37 @@
         if (nowMs - pulses[i].t > 700) pulses.splice(i, 1);
       }
 
+      // How much each effect applies: move, liquify and blur
+      const mix = settings.reactionMix;
+      let wm = 0, wl = 0, wb = 0;
+      if (mode === 'move') wm = 1;
+      else if (mode === 'liquify') wl = 1;
+      else if (mode === 'blur') wb = 1;
+      else if (mode === 'custom') {
+        wm = mix.move / 100;
+        wl = mix.liquify / 100;
+        wb = mix.blur / 100;
+      }
+      const mag = 40 * wm + 30 * wl + 14 * wb;
+
       const rgb = document.documentElement.style.getPropertyValue('--accent-rgb') || '47, 179, 106';
       const dark = document.documentElement.classList.contains('dark');
       pctx.fillStyle = `rgba(${rgb}, ${dark ? 0.28 : 0.22})`;
 
-      const mag = mode === 'move' ? 40 : mode === 'liquify' ? 30 : 14;
       const R = 170 * (cardHover ? 1.4 : 1);
       const cols = Math.ceil(W / TILE) + 1;
       const rows = Math.ceil(H / TILE) + 1;
       const buckets = [[], [], [], [], []];
 
+      const trByParity = [[], []];
+      for (const tr of transitions) trByParity[tr.parity].push(tr);
+
       for (let j = 0; j < rows; j++) {
         for (let i = 0; i < cols; i++) {
           const bx = i * TILE + TILE / 2;
           const by = j * TILE + TILE / 2;
-          // Two selected patterns alternate like a checkerboard
-          const name = pats.length === 2 ? pats[(i + j) % 2] : pats[0];
+          const pc = (i + j) % 2;
+          const cur = layoutOf(pats, pc);
 
           let x = bx, y = by, angle = 0, sx = 1, sy = 1, bucket = 0;
 
@@ -1225,18 +1387,29 @@
             x += px;
             y += py;
 
-            if (mode === 'liquify' && k > 0) {
-              const kk = Math.min(1, k);
+            if (wl > 0 && k > 0) {
+              const kk = Math.min(1, k * wl);
               angle = Math.atan2(py, px);
               sx = 1 + kk * 0.9;
               sy = 1 - kk * 0.35;
             }
-            if (mode === 'blur') {
-              bucket = Math.min(4, Math.floor(k * 4));
+            if (wb > 0) {
+              bucket = Math.min(4, Math.floor(k * wb * 4));
             }
           }
 
-          buckets[bucket].push({ x, y, name, angle, sx, sy });
+          const trs = trByParity[pc];
+          if (!trs.length) {
+            if (cur) buckets[bucket].push({ x, y, name: cur, angle, sx, sy, spin: 0, scale: 1 });
+          } else {
+            for (const tr of trs) {
+              const p = Math.min(1, (nowMs - tr.start) / TRANS_MS);
+              const e = 1 - Math.pow(1 - p, 3);
+              const scale = tr.dir === 'out' ? 1 - e : e;
+              const spin = tr.dir === 'out' ? e * TAU : (1 - e) * -0.5;
+              buckets[bucket].push({ x, y, name: tr.name, angle, sx, sy, spin, scale });
+            }
+          }
         }
       }
 
@@ -1245,10 +1418,13 @@
         if (!buckets[b].length) continue;
         pctx.filter = b === 0 ? 'none' : `blur(${b * 2}px)`;
         for (const it of buckets[b]) {
+          if (it.scale < 0.02) continue;
           pctx.save();
           pctx.translate(it.x, it.y);
           if (it.angle) pctx.rotate(it.angle);
           if (it.sx !== 1 || it.sy !== 1) pctx.scale(it.sx, it.sy);
+          if (it.spin) pctx.rotate(it.spin);
+          pctx.scale(it.scale, it.scale);
           drawShape(pctx, it.name, SHAPE_R);
           pctx.restore();
         }
@@ -1277,6 +1453,7 @@
     // Pattern and reaction settings
     document.querySelectorAll('[data-pattern]').forEach((btn) => {
       btn.addEventListener('click', () => {
+        const before = settings.patterns.slice();
         const p = btn.dataset.pattern;
         if (p === 'none') {
           settings.patterns = [];
@@ -1286,6 +1463,7 @@
           settings.patterns.push(p);
           if (settings.patterns.length > 2) settings.patterns.shift();
         }
+        startPatternTransitions(before, settings.patterns);
         saveSettings();
         updateSettingsUI();
       });
@@ -1296,8 +1474,25 @@
         settings.reaction = btn.dataset.reaction;
         saveSettings();
         updateSettingsUI();
+        if (settings.reaction === 'custom') openCustomSliders();
       });
     });
+
+    document.querySelectorAll('[data-mix]').forEach((input) => {
+      input.addEventListener('input', () => {
+        settings.reactionMix[input.dataset.mix] = Number(input.value);
+        saveSettings();
+        updateSettingsUI();
+      });
+    });
+
+    // Replay the gear-to-ball reveal each time Custom is chosen
+    function openCustomSliders() {
+      const box = document.getElementById('customSliders');
+      box.classList.remove('open');
+      void box.offsetWidth;
+      box.classList.add('open');
+    }
 
     // Easter egg: Music note + W selected together, click empty space 5 times
     let emptyClicks = 0;
@@ -1411,6 +1606,7 @@
     document.getElementById('year').textContent = new Date().getFullYear();
     applyAppearance();
     updateSettingsUI();
+    if (settings.reaction === 'custom') openCustomSliders();
     route();
     // Copy email to clipboard when "Email Waretachi" is pressed
     (function () {
