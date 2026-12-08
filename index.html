@@ -1062,6 +1062,39 @@
       50% { margin-top: -6px; }
     }
 
+    .restock-row { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px; margin-bottom: 12px; }
+    .restock-note { font-size: 0.85rem; color: var(--muted); }
+    .pause-btn {
+      font-family: inherit;
+      font-size: 0.85rem;
+      padding: 7px 16px;
+      border-radius: 999px;
+      border: none;
+      cursor: pointer;
+      background: var(--mint);
+      color: var(--heading);
+      transition: transform 0.3s var(--ease), background 0.3s ease;
+    }
+    .pause-btn:hover { transform: translateY(-2px); }
+    .pause-btn.paused { background: var(--accent-500); color: var(--btn-text); }
+    .seed-panel {
+      background: var(--bg);
+      border-radius: 14px;
+      padding: 16px;
+      margin-bottom: 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      color: var(--text);
+    }
+    .seed-head { display: flex; justify-content: space-between; align-items: center; color: var(--heading); }
+    .seed-close { background: none; border: none; color: var(--muted); cursor: pointer; }
+    .seed-panel input[type="range"] { width: 100%; accent-color: var(--accent-500); }
+    .seed-summary { font-size: 0.9rem; color: var(--muted); }
+    .seed-summary strong { color: var(--heading); }
+    .seed-panel .btn { align-self: flex-start; padding: 10px 22px; font-size: 0.95rem; }
+    .seed-panel .btn:disabled { opacity: 0.45; cursor: default; transform: none; }
+
     .garden-toast {
       position: fixed;
       bottom: 24px;
@@ -1409,6 +1442,19 @@
           <button class="chip" data-tab="pots" type="button">Pots</button>
           <button class="chip" data-tab="ferts" type="button">Fertilizer</button>
           <button class="chip" data-tab="plots" type="button">Plots</button>
+        </div>
+        <div class="restock-row">
+          <p class="restock-note" id="gRestock"></p>
+          <button class="pause-btn" id="gPauseStock" type="button">Pause stock</button>
+        </div>
+        <div class="seed-panel" id="gSeedPanel" hidden>
+          <div class="seed-head">
+            <strong id="gSeedName"></strong>
+            <button class="seed-close" id="gSeedClose" type="button" aria-label="Close">✕</button>
+          </div>
+          <input type="range" id="gSeedQty" min="1" max="1" value="1" aria-label="Number of seeds">
+          <p class="seed-summary" id="gSeedSummary"></p>
+          <button class="btn btn-primary" id="gSeedConfirm" type="button">Buy</button>
         </div>
         <div class="shop-grid" id="gShop"></div>
       </div>
@@ -2239,7 +2285,7 @@
     ].map(([name, color], i) => ({
       name,
       color,
-      price: i < 3 ? 0 : 10 + Math.floor(i / 5) * 10,
+      price: 10 + Math.floor(i / 5) * 10,
       tier: Math.floor(i / 5)
     }));
 
@@ -2265,7 +2311,9 @@
     const defaultGarden = () => ({
       coins: 30,
       unlocked: 3,
-      owned: { flowers: [0, 1, 2], stems: ['basic'], pots: ['clay'] },
+      seeds: { 0: 3, 1: 3, 2: 3 },
+      shop: { stock: new Array(35).fill(0), nextRestock: 0, paused: false, pausedLeft: 0 },
+      owned: { stems: ['basic'], pots: ['clay'] },
       ferts: { speed: 0, boost: 0, super: 0, giant: 0 },
       plots: new Array(MAX_PLOTS).fill(null)
     });
@@ -2273,7 +2321,14 @@
     let garden = defaultGarden();
     try {
       const saved = JSON.parse(localStorage.getItem(GARDEN_KEY) || 'null');
-      if (saved) garden = Object.assign(defaultGarden(), saved);
+      if (saved) {
+        garden = Object.assign(defaultGarden(), saved);
+        // Older saves kept flowers permanently; turn each owned flower into a few seeds
+        if (!saved.seeds) {
+          garden.seeds = {};
+          (saved.owned?.flowers || [0, 1, 2]).forEach((i) => { garden.seeds[i] = 5; });
+        }
+      }
     } catch (e) {}
     const gardenSel = { flower: 0, stem: 'basic', pot: 'clay', fert: null };
 
@@ -2366,7 +2421,10 @@
           select.appendChild(o);
         });
       };
-      fill(gFlower, garden.owned.flowers.map((i) => [i, FLOWERS[i].name]), gardenSel.flower);
+      const seedList = Object.keys(garden.seeds).map(Number).filter((i) => garden.seeds[i] > 0);
+      fill(gFlower, seedList.length
+        ? seedList.map((i) => [i, FLOWERS[i].name + ' (' + garden.seeds[i] + ' seeds)'])
+        : [['', 'No seeds, buy some in the Shop']], gardenSel.flower);
       fill(gStem, garden.owned.stems.map((k) => [k, STEMS[k].name]), gardenSel.stem);
       fill(gPot, garden.owned.pots.map((k) => [k, POTS[k].name]), gardenSel.pot);
       gardenSel.flower = Number(gFlower.value);
@@ -2463,6 +2521,12 @@
       const pl = garden.plots[i];
 
       if (!pl) {
+        const have = garden.seeds[gardenSel.flower] || 0;
+        if (have < 1) {
+          toast('No seeds for that flower. Buy some in the Shop');
+          return;
+        }
+        garden.seeds[gardenSel.flower] = have - 1;
         garden.plots[i] = {
           flower: gardenSel.flower,
           stem: gardenSel.stem,
@@ -2473,6 +2537,7 @@
           size: STEMS[gardenSel.stem].size
         };
         saveGarden();
+        buildToolbar();
         updatePlots();
         return;
       }
@@ -2548,11 +2613,12 @@
 
       if (gShopTab === 'flowers') {
         FLOWERS.forEach((f, i) => {
-          const owned = garden.owned.flowers.includes(i);
+          const stock = garden.shop.stock[i] || 0;
+          const have = garden.seeds[i] || 0;
           gShop.appendChild(shopCard(f.color, f.name,
-            owned ? 'Owned' : f.price + ' coins',
-            owned ? 'Owned' : 'Buy', owned || garden.coins < f.price,
-            () => buyItem(f.price, () => garden.owned.flowers.push(i))));
+            (stock > 0 ? 'Stock: ' + stock : 'Out of stock') + ' · ' + f.price + ' coins each · you have ' + have,
+            'Buy seeds', stock < 1 || garden.coins < f.price,
+            () => openSeedPanel(i)));
         });
       } else if (gShopTab === 'stems') {
         Object.entries(STEMS).forEach(([key, st]) => {
@@ -2586,9 +2652,143 @@
       }
     }
 
+    // Seed purchase: the slider's max is the lowest of the shop stock and what you can afford
+    const seedPanel = document.getElementById('gSeedPanel');
+    const seedQty = document.getElementById('gSeedQty');
+    const seedSummary = document.getElementById('gSeedSummary');
+    const seedConfirm = document.getElementById('gSeedConfirm');
+    let seedBuyIndex = null;
+
+    function seedMax(i) {
+      const stock = garden.shop.stock[i] || 0;
+      const afford = Math.floor(garden.coins / FLOWERS[i].price);
+      return Math.max(0, Math.min(99, stock, afford));
+    }
+
+    function updateSeedPanel() {
+      if (seedBuyIndex === null) return;
+      const f = FLOWERS[seedBuyIndex];
+      const stock = garden.shop.stock[seedBuyIndex] || 0;
+      const max = seedMax(seedBuyIndex);
+      document.getElementById('gSeedName').textContent = f.name + ' seeds';
+
+      if (max < 1) {
+        seedQty.disabled = true;
+        seedQty.min = 0;
+        seedQty.max = 0;
+        seedQty.value = 0;
+        seedConfirm.disabled = true;
+        seedSummary.innerHTML = stock < 1
+          ? 'Out of stock right now. Check back after the next restock.'
+          : 'Not enough coins for one seed (' + f.price + ' coins).';
+        return;
+      }
+
+      seedQty.disabled = false;
+      seedQty.min = 1;
+      seedQty.max = max;
+      seedQty.value = Math.max(1, Math.min(Number(seedQty.value) || 1, max));
+      const q = Number(seedQty.value);
+      seedSummary.innerHTML = 'Buy <strong>' + q + '</strong> for <strong>' + (q * f.price) +
+        '</strong> coins. Max you can buy: <strong>' + max + '</strong> (stock ' + stock + ')';
+      seedConfirm.disabled = false;
+    }
+
+    function openSeedPanel(i) {
+      seedBuyIndex = i;
+      seedQty.value = 1;
+      seedPanel.hidden = false;
+      updateSeedPanel();
+    }
+
+    function closeSeedPanel() {
+      seedBuyIndex = null;
+      seedPanel.hidden = true;
+    }
+
+    seedQty.addEventListener('input', updateSeedPanel);
+    document.getElementById('gSeedClose').addEventListener('click', closeSeedPanel);
+    seedConfirm.addEventListener('click', () => {
+      if (seedBuyIndex === null) return;
+      const i = seedBuyIndex;
+      const f = FLOWERS[i];
+      const q = Number(seedQty.value);
+      if (q < 1 || q > seedMax(i)) {
+        toast('That many is not available right now');
+        updateSeedPanel();
+        return;
+      }
+      garden.coins -= q * f.price;
+      garden.seeds[i] = (garden.seeds[i] || 0) + q;
+      garden.shop.stock[i] -= q;
+      saveGarden();
+      buildToolbar();
+      renderShop();
+      updateSeedPanel();
+      toast('Bought ' + q + ' ' + f.name + ' seed' + (q > 1 ? 's' : '') + '!');
+    });
+
+    // Shop restock: every 10 seconds the stock is rolled again.
+    // The first five flowers are always in stock. The five most expensive
+    // flowers show up less often than the rest.
+    const RESTOCK_MS = 10 * 1000;
+    const randInt = (a, b) => a + Math.floor(Math.random() * (b - a + 1));
+
+    function restockShop(now) {
+      const rareStart = FLOWERS.length - 5;
+      const stock = FLOWERS.map((f, i) => {
+        if (i < 5) return randInt(3, 8);
+        const chance = i >= rareStart ? 0.15 : 0.5;
+        return Math.random() < chance ? randInt(1, 6) : 0;
+      });
+      garden.shop = { stock, nextRestock: now + RESTOCK_MS };
+      saveGarden();
+    }
+
+    function restockIfDue() {
+      if (garden.shop.paused) return;
+      const now = Date.now();
+      if (now < garden.shop.nextRestock) return;
+      restockShop(now);
+      renderShop();
+      updateSeedPanel();
+    }
+
+    function updateRestockNote() {
+      const note = document.getElementById('gRestock');
+      const btn = document.getElementById('gPauseStock');
+      if (garden.shop.paused) {
+        note.textContent = 'Stock is paused. Buy what you need, then press Resume.';
+        btn.textContent = 'Resume stock';
+        btn.classList.add('paused');
+        return;
+      }
+      const left = Math.max(0, Math.ceil((garden.shop.nextRestock - Date.now()) / 1000));
+      note.textContent = 'Shop restocks in ' + left + 's';
+      btn.textContent = 'Pause stock';
+      btn.classList.remove('paused');
+    }
+
+    // Pause freezes the stock and the countdown; buying still lowers stock as normal
+    document.getElementById('gPauseStock').addEventListener('click', () => {
+      const now = Date.now();
+      if (garden.shop.paused) {
+        garden.shop.paused = false;
+        garden.shop.nextRestock = now + (garden.shop.pausedLeft || RESTOCK_MS);
+        toast('Stock resumed');
+      } else {
+        garden.shop.paused = true;
+        garden.shop.pausedLeft = Math.max(0, garden.shop.nextRestock - now);
+        toast('Stock paused');
+      }
+      saveGarden();
+      updateRestockNote();
+    });
+
     document.querySelectorAll('#gTabs .chip').forEach((b) => {
       b.addEventListener('click', () => {
         gShopTab = b.dataset.tab;
+        closeSeedPanel();
         renderShop();
       });
     });
@@ -2651,15 +2851,19 @@
     // Refresh the plots once a second; growth is calculated from timestamps,
     // so a plant keeps growing while the page is closed
     setInterval(() => {
+      restockIfDue();
+      updateRestockNote();
       if (gardenView.hidden) return;
       rollBubbles();
       updatePlots();
     }, 1000);
 
+    restockIfDue();
     buildPlots();
     buildToolbar();
     renderShop();
     updatePlots();
+    updateRestockNote();
 
 // ---------- Sequencer ----------
     const INSTRUMENTS = [
