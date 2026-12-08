@@ -1041,6 +1041,27 @@
     .shop-item .mini { font-family: inherit; font-size: 0.85rem; padding: 6px 14px; border-radius: 999px; border: none; cursor: pointer; background: var(--mint); color: var(--heading); }
     .shop-item .mini:disabled { opacity: 0.45; cursor: default; }
 
+    .grow-bubble {
+      position: absolute;
+      width: 26px;
+      height: 26px;
+      border-radius: 50%;
+      background: radial-gradient(circle at 35% 35%, #d9ffe6, #4fcf7a 70%);
+      box-shadow: 0 0 0 3px rgba(79, 207, 122, 0.25), 0 4px 12px rgba(79, 207, 122, 0.45);
+      cursor: pointer;
+      z-index: 3;
+      animation: bubbleIn 0.4s var(--ease) both, bubbleFloat 2.2s ease-in-out infinite;
+    }
+    .grow-bubble:hover { transform: scale(1.12); }
+    @keyframes bubbleIn {
+      from { opacity: 0; transform: scale(0.3); }
+      to { opacity: 1; transform: scale(1); }
+    }
+    @keyframes bubbleFloat {
+      0%, 100% { margin-top: 0; }
+      50% { margin-top: -6px; }
+    }
+
     .garden-toast {
       position: fixed;
       bottom: 24px;
@@ -2404,6 +2425,7 @@
         const art = el.querySelector('.plot-art');
         const label = el.querySelector('.plot-label');
         el.classList.toggle('locked', locked);
+        if (locked || !pl || plotReady(pl, now)) removeBubble(i);
 
         if (locked) {
           el.classList.remove('ready', 'fert-target');
@@ -2571,10 +2593,67 @@
       });
     });
 
+    // Green bubbles: while a plant is growing, each second there is a 1 in 50 chance one appears.
+    // Tapping it adds one minute of growth. It disappears after 6 seconds if ignored.
+    const BUBBLE_CHANCE = 1 / 50;
+    const BUBBLE_STAY_MS = 6000;
+    const BUBBLE_GIFT_MS = 60 * 1000;
+
+    function removeBubble(i) {
+      const el = plotEls[i];
+      if (!el || !el._bubble) return;
+      clearTimeout(el._bubble.timer);
+      el._bubble.node.remove();
+      el._bubble = null;
+    }
+
+    function spawnBubble(i) {
+      const el = plotEls[i];
+      const node = document.createElement('div');
+      node.className = 'grow-bubble';
+      node.setAttribute('role', 'button');
+      node.setAttribute('aria-label', 'Speed up growth by one minute');
+      node.style.left = (15 + Math.random() * 65) + '%';
+      node.style.top = (35 + Math.random() * 35) + '%';
+      node.addEventListener('click', (e) => {
+        e.stopPropagation();
+        collectBubble(i);
+      });
+      el.appendChild(node);
+      el._bubble = {
+        node,
+        timer: setTimeout(() => removeBubble(i), BUBBLE_STAY_MS)
+      };
+    }
+
+    function collectBubble(i) {
+      const pl = garden.plots[i];
+      if (!pl) return;
+      const now = Date.now();
+      pl.progressMs = Math.min(GROW_MS, plotProgress(pl, now) + BUBBLE_GIFT_MS);
+      pl.lastTick = now;
+      saveGarden();
+      removeBubble(i);
+      updatePlots();
+      toast('+1 minute of growth!');
+    }
+
+    function rollBubbles() {
+      const now = Date.now();
+      plotEls.forEach((el, i) => {
+        if (i >= garden.unlocked) return;
+        const pl = garden.plots[i];
+        if (!pl || plotReady(pl, now) || el._bubble) return;
+        if (Math.random() < BUBBLE_CHANCE) spawnBubble(i);
+      });
+    }
+
     // Refresh the plots once a second; growth is calculated from timestamps,
     // so a plant keeps growing while the page is closed
     setInterval(() => {
-      if (!gardenView.hidden) updatePlots();
+      if (gardenView.hidden) return;
+      rollBubbles();
+      updatePlots();
     }, 1000);
 
     buildPlots();
