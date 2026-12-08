@@ -908,6 +908,160 @@
     .faq-a { color: var(--text); font-size: 0.92rem; line-height: 1.5; }
     .faq-a a { color: var(--heading); font-weight: 600; }
 
+    /* Garden */
+    .garden-view {
+      min-height: 100vh;
+      padding: 140px 6% 80px;
+      display: flex;
+      justify-content: center;
+      align-items: flex-start;
+      animation: fadeUp 0.8s var(--ease) both;
+    }
+    .garden-wrap { width: 100%; max-width: 980px; }
+    .garden-wrap h2 {
+      font-size: clamp(2rem, 5vw, 2.6rem);
+      font-weight: 800;
+      color: var(--heading);
+      letter-spacing: -1px;
+      margin: 8px 0 12px;
+    }
+    .garden-top { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 12px; margin-bottom: 18px; }
+    .coins {
+      font-weight: 600;
+      color: var(--heading);
+      background: var(--mint);
+      padding: 8px 16px;
+      border-radius: 999px;
+    }
+    .garden-hint { color: var(--muted); font-size: 0.9rem; }
+    .garden-toolbar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 14px 20px;
+      background: var(--surface);
+      padding: 16px 20px;
+      border-radius: var(--radius);
+      box-shadow: var(--shadow);
+      margin-bottom: 20px;
+    }
+    .garden-toolbar label { display: flex; align-items: center; gap: 8px; color: var(--text); font-size: 0.9rem; }
+    .garden-toolbar select {
+      font-family: inherit;
+      font-size: 0.9rem;
+      padding: 6px 10px;
+      border-radius: 10px;
+      border: 1px solid rgba(var(--accent-rgb), 0.25);
+      background: var(--bg);
+      color: var(--text);
+    }
+    .garden-ferts { display: flex; flex-wrap: wrap; gap: 8px; width: 100%; }
+    .garden-ferts .chip { padding: 7px 14px; font-size: 0.85rem; }
+    .garden-ferts .chip:disabled { opacity: 0.45; cursor: default; }
+    .garden-note { color: var(--muted); font-size: 0.8rem; width: 100%; }
+
+    .garden-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 14px;
+      margin-bottom: 26px;
+    }
+    .plot {
+      position: relative;
+      background: var(--surface);
+      border-radius: 18px;
+      padding: 14px 10px 10px;
+      box-shadow: var(--shadow);
+      border: 2px dashed rgba(var(--accent-rgb), 0.2);
+      cursor: pointer;
+      text-align: center;
+      transition: transform 0.35s var(--ease), border-color 0.3s ease;
+      user-select: none;
+    }
+    .plot:hover { transform: translateY(-4px); }
+    .plot.locked { opacity: 0.5; cursor: not-allowed; }
+    .plot.locked:hover { transform: none; }
+    .plot.fert-target { border-color: var(--accent-400); }
+    .plot.ready { animation: readyPulse 1.6s ease-in-out infinite; }
+    .plot-art svg { width: 100%; height: 150px; display: block; }
+    .plot-label { font-size: 0.8rem; color: var(--muted); min-height: 1.2em; margin-top: 4px; }
+    .plot-badge {
+      position: absolute;
+      top: 8px;
+      left: 50%;
+      transform: translate(-50%, -4px);
+      background: var(--heading);
+      color: #fff;
+      padding: 4px 10px;
+      border-radius: 999px;
+      font-size: 0.75rem;
+      font-weight: 600;
+      white-space: nowrap;
+      opacity: 0;
+      transition: opacity 0.4s ease, transform 0.4s var(--ease);
+      pointer-events: none;
+      z-index: 2;
+    }
+    .plot.ready .plot-badge { opacity: 1; transform: translate(-50%, 0); }
+    .plot-sparkles { position: absolute; inset: 0; pointer-events: none; opacity: 0; transition: opacity 0.4s ease; }
+    .plot.ready .plot-sparkles { opacity: 1; }
+    .spark {
+      position: absolute;
+      color: var(--accent-300);
+      font-size: 12px;
+      animation: twinkle 1.4s ease-in-out infinite;
+    }
+    @keyframes twinkle {
+      0%, 100% { opacity: 0.2; transform: scale(0.6); }
+      50% { opacity: 1; transform: scale(1.1); }
+    }
+    @keyframes readyPulse {
+      0%, 100% { box-shadow: 0 0 0 0 rgba(var(--accent-rgb), 0.35); }
+      50% { box-shadow: 0 0 0 10px rgba(var(--accent-rgb), 0); }
+    }
+
+    .shop { background: var(--surface); border-radius: var(--radius); padding: 18px; box-shadow: var(--shadow); }
+    .shop-tabs { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 16px; }
+    .shop-tabs .chip { padding: 8px 16px; font-size: 0.9rem; }
+    .shop-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(170px, 1fr)); gap: 12px; max-height: 420px; overflow-y: auto; padding-right: 4px; }
+    .shop-item {
+      background: var(--bg);
+      border-radius: 14px;
+      padding: 12px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 6px;
+      text-align: center;
+      color: var(--text);
+      font-size: 0.9rem;
+    }
+    .shop-swatch { width: 32px; height: 32px; border-radius: 50%; box-shadow: inset 0 0 0 3px rgba(255,255,255,0.5), 0 3px 8px rgba(0,0,0,0.12); }
+    .shop-item small { color: var(--muted); }
+    .shop-item .mini { font-family: inherit; font-size: 0.85rem; padding: 6px 14px; border-radius: 999px; border: none; cursor: pointer; background: var(--mint); color: var(--heading); }
+    .shop-item .mini:disabled { opacity: 0.45; cursor: default; }
+
+    .garden-toast {
+      position: fixed;
+      bottom: 24px;
+      left: 50%;
+      transform: translate(-50%, 20px);
+      background: var(--heading);
+      color: #fff;
+      padding: 10px 18px;
+      border-radius: 999px;
+      font-size: 0.9rem;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.3s ease, transform 0.3s var(--ease);
+      z-index: 260;
+    }
+    .garden-toast.show { opacity: 1; transform: translate(-50%, 0); }
+
+    @media (max-width: 640px) {
+      .garden-grid { grid-template-columns: repeat(2, 1fr); }
+    }
+
     /* Pattern option chips */
     .chip-options { display: flex; flex-wrap: wrap; align-items: flex-start; gap: 10px; margin-top: 18px; }
     .chip {
@@ -1198,8 +1352,47 @@
           <h3>Sequencer</h3>
           <p>Make chiptune music and download it as an MP3.</p>
         </a>
+        <a href="#garden" class="game-card">
+          <span class="game-icon" aria-hidden="true">🌷</span>
+          <h3>Garden</h3>
+          <p>Plant pastel flowers, wait for them to bloom, and harvest coins.</p>
+        </a>
       </div>
     </div>
+  </main>
+
+  <!-- GARDEN VIEW -->
+  <main id="gardenView" class="garden-view" hidden>
+    <div class="garden-wrap">
+      <a href="#games" class="back-link">← Back to games</a>
+      <h2>Garden</h2>
+      <div class="garden-top">
+        <span class="coins">🪙 <span id="gCoins">0</span> coins</span>
+        <p class="garden-hint">Plant a flower, wait about 5 minutes, then tap it when it says "Ready to harvest!"</p>
+      </div>
+
+      <div class="garden-toolbar">
+        <label>Flower <select id="gFlower"></select></label>
+        <label>Stem <select id="gStem"></select></label>
+        <label>Pot <select id="gPot"></select></label>
+        <div class="garden-ferts" id="gFerts"></div>
+        <p class="garden-note">Pick a fertilizer above, then tap a growing plant to use it.</p>
+      </div>
+
+      <div class="garden-grid" id="gGrid"></div>
+
+      <div class="shop">
+        <div class="shop-tabs" id="gTabs">
+          <button class="chip active" data-tab="flowers" type="button">Flowers</button>
+          <button class="chip" data-tab="stems" type="button">Stems</button>
+          <button class="chip" data-tab="pots" type="button">Pots</button>
+          <button class="chip" data-tab="ferts" type="button">Fertilizer</button>
+          <button class="chip" data-tab="plots" type="button">Plots</button>
+        </div>
+        <div class="shop-grid" id="gShop"></div>
+      </div>
+    </div>
+    <div class="garden-toast" id="gToast" role="status" aria-live="polite"></div>
   </main>
 
   <!-- SEQUENCER VIEW -->
@@ -1404,18 +1597,19 @@
     const settingsView = document.getElementById('settingsView');
     const gamesView = document.getElementById('gamesView');
     const sequencerView = document.getElementById('sequencerView');
+    const gardenView = document.getElementById('gardenView');
     const settingsLink = document.getElementById('settingsLink');
     const gamesLink = document.getElementById('gamesLink');
-    const views = { home: homeView, settings: settingsView, games: gamesView, sequencer: sequencerView };
+    const views = { home: homeView, settings: settingsView, games: gamesView, sequencer: sequencerView, garden: gardenView };
     let currentView = 'home';
 
     function route() {
       const hash = location.hash;
-      const target = ['#settings', '#games', '#sequencer'].includes(hash) ? hash.slice(1) : 'home';
+      const target = ['#settings', '#games', '#sequencer', '#garden'].includes(hash) ? hash.slice(1) : 'home';
 
       Object.entries(views).forEach(([name, el]) => { el.hidden = name !== target; });
       settingsLink.classList.toggle('active', target === 'settings');
-      gamesLink.classList.toggle('active', target === 'games' || target === 'sequencer');
+      gamesLink.classList.toggle('active', target === 'games' || target === 'sequencer' || target === 'garden');
 
       if (currentView === 'sequencer' && target !== 'sequencer' && seq.playing) stopSeq();
 
@@ -1792,7 +1986,7 @@
     window.addEventListener('click', (e) => {
       const pats = settings.patterns;
       if (!(pats.includes('note') && pats.includes('w') && pats.length === 2)) return;
-      if (e.target.closest('a, button, input, label, select, textarea, nav, .card, .settings-card, .settings-tip, .seq-view, .games-view, .ai-panel, .ai-fab')) return;
+      if (e.target.closest('a, button, input, label, select, textarea, nav, .card, .settings-card, .settings-tip, .seq-view, .games-view, .garden-view, .ai-panel, .ai-fab')) return;
 
       const now = performance.now();
       if (now - lastEmptyClick > 2000) emptyClicks = 0;
@@ -2004,6 +2198,389 @@
     document.getElementById('faqBack').addEventListener('click', showListView);
 
     buildFaqList();
+
+// ---------- Garden ----------
+    const GROW_MS = 5 * 60 * 1000;   // a full bloom takes about 5 minutes at normal speed
+    const GARDEN_KEY = 'waretachi-garden';
+    const MAX_PLOTS = 9;
+
+    // 35 pastel flower presets
+    const FLOWERS = [
+      ['Rose Blush', '#f7c5d5'], ['Peach Puff', '#ffd7b5'], ['Lemon Drop', '#fff3a3'], ['Mint Bloom', '#c9f2dd'],
+      ['Lavender Mist', '#d9cdf5'], ['Sky Petal', '#c4e4fa'], ['Coral Pastel', '#ffb8a8'], ['Butter Daisy', '#fff0b3'],
+      ['Lilac Dream', '#e4c6f2'], ['Seafoam Star', '#bff0e6'], ['Baby Pink', '#ffd1e3'], ['Apricot Glow', '#ffd0a6'],
+      ['Powder Blue', '#bfd9f2'], ['Honey Sun', '#ffe49a'], ['Pistachio', '#d7f0b8'], ['Cotton Candy', '#f9c7ef'],
+      ['Cloud Violet', '#d3c4f0'], ['Pearl Rose', '#f6d6dc'], ['Mango Pastel', '#ffdca8'], ['Aqua Mist', '#b8ede8'],
+      ['Tulip Peach', '#ffc6b0'], ['Sugar Plum', '#e6c3e9'], ['Moss Mint', '#c5e8cc'], ['Ice Blue', '#d6eefa'],
+      ['Banana Cream', '#fff6c2'], ['Strawberry Milk', '#ffc2cc'], ['Periwinkle', '#c8cdf7'], ['Matcha', '#d9e8b5'],
+      ['Sorbet Orange', '#ffc9a3'], ['Bubblegum', '#ffb3d9'], ['Dreamy Teal', '#a8e4dc'], ['Vanilla Rose', '#fbe3d6'],
+      ['Wisteria', '#d5b8f0'], ['Soft Gold', '#ffe9a0'], ['Cherry Blossom', '#ffd6e0']
+    ].map(([name, color], i) => ({
+      name,
+      color,
+      price: i < 3 ? 0 : 10 + Math.floor(i / 5) * 10,
+      tier: Math.floor(i / 5)
+    }));
+
+    const STEMS = {
+      basic:  { name: 'Basic stem',  price: 0,   size: 1,    width: 3,   color: '#9ed8a8', coin: 1 },
+      strong: { name: 'Strong stem', price: 80,  size: 1.25, width: 4.2, color: '#72c48c', coin: 1.3 },
+      sturdy: { name: 'Sturdy stem', price: 200, size: 1.5,  width: 5.5, color: '#4fa872', coin: 1.6 }
+    };
+    const POTS = {
+      clay:   { name: 'Clay pot',   price: 0,   color: '#e0a77f' },
+      mint:   { name: 'Mint pot',   price: 40,  color: '#b9eed3' },
+      sky:    { name: 'Sky pot',    price: 40,  color: '#b5dcf5' },
+      lilac:  { name: 'Lilac pot',  price: 60,  color: '#d8c4f2' },
+      golden: { name: 'Golden pot', price: 150, color: '#f5dc8a' }
+    };
+    const FERTS = {
+      speed: { name: 'Speed Mix',    price: 15, speed: 1.5 },
+      boost: { name: 'Growth Boost', price: 35, speed: 2 },
+      super: { name: 'Super Grow',   price: 90, speed: 3 },
+      giant: { name: 'Giant Bloom',  price: 60, size: 1.3 }
+    };
+
+    const defaultGarden = () => ({
+      coins: 30,
+      unlocked: 3,
+      owned: { flowers: [0, 1, 2], stems: ['basic'], pots: ['clay'] },
+      ferts: { speed: 0, boost: 0, super: 0, giant: 0 },
+      plots: new Array(MAX_PLOTS).fill(null)
+    });
+
+    let garden = defaultGarden();
+    try {
+      const saved = JSON.parse(localStorage.getItem(GARDEN_KEY) || 'null');
+      if (saved) garden = Object.assign(defaultGarden(), saved);
+    } catch (e) {}
+    const gardenSel = { flower: 0, stem: 'basic', pot: 'clay', fert: null };
+
+    function saveGarden() {
+      try { localStorage.setItem(GARDEN_KEY, JSON.stringify(garden)); } catch (e) {}
+    }
+    function plotProgress(pl, now) { return pl.progressMs + (now - pl.lastTick) * pl.speed; }
+    function plotReady(pl, now) { return plotProgress(pl, now) >= GROW_MS; }
+
+    // Plant drawing (SVG). Stage 0 is a seed, stage 1 is a full bloom.
+    function plantSVG(pl, now) {
+      const stage = Math.min(1, plotProgress(pl, now) / GROW_MS);
+      const stem = STEMS[pl.stem];
+      const pot = POTS[pl.pot];
+      const flower = FLOWERS[pl.flower];
+      const size = pl.size;
+      const h = (16 + 54 * stage) * size;
+      const top = 88 - h;
+      const bloom = Math.max(0, (stage - 0.55) / 0.45);
+      const petalR = (2 + 7 * bloom) * size;
+      const offset = (3 + 9 * bloom) * size;
+
+      let petals = '';
+      if (bloom < 0.02) {
+        petals = `<circle cx="50" cy="${top}" r="${3.5 * size}" fill="${flower.color}"/>`;
+      } else {
+        for (let k = 0; k < 5; k++) {
+          const a = (k / 5) * Math.PI * 2 - Math.PI / 2;
+          const cx = 50 + Math.cos(a) * offset;
+          const cy = top + Math.sin(a) * offset;
+          petals += `<circle cx="${cx.toFixed(1)}" cy="${cy.toFixed(1)}" r="${petalR.toFixed(1)}" fill="${flower.color}"/>`;
+        }
+      }
+      const leaves = stage > 0.25
+        ? `<ellipse cx="${50 - 7 * size}" cy="${88 - h * 0.45}" rx="${7 * size}" ry="${3.2 * size}" transform="rotate(-25 ${50 - 7 * size} ${88 - h * 0.45})" fill="${stem.color}"/>
+           <ellipse cx="${50 + 7 * size}" cy="${88 - h * 0.6}" rx="${7 * size}" ry="${3.2 * size}" transform="rotate(25 ${50 + 7 * size} ${88 - h * 0.6})" fill="${stem.color}"/>`
+        : '';
+
+      return `<svg viewBox="0 -30 100 150" aria-hidden="true">
+        <path d="M26 86 L74 86 L67 114 L33 114 Z" fill="${pot.color}"/>
+        <ellipse cx="50" cy="88" rx="25" ry="4" fill="#8a6a4f"/>
+        <line x1="50" y1="88" x2="50" y2="${top.toFixed(1)}" stroke="${stem.color}" stroke-width="${stem.width * size / 1.2}" stroke-linecap="round"/>
+        ${leaves}
+        ${petals}
+        <circle cx="50" cy="${top.toFixed(1)}" r="${(1.5 + 2 * bloom) * size}" fill="#ffe7a3"/>
+      </svg>`;
+    }
+
+    const emptySVG = `<svg viewBox="0 -30 100 150" aria-hidden="true">
+      <path d="M26 86 L74 86 L67 114 L33 114 Z" fill="#e8d6c8" opacity="0.6"/>
+      <ellipse cx="50" cy="88" rx="25" ry="4" fill="#8a6a4f" opacity="0.5"/>
+    </svg>`;
+
+    function formatTime(ms) {
+      const total = Math.max(0, Math.ceil(ms / 1000));
+      const m = Math.floor(total / 60);
+      const sec = String(total % 60).padStart(2, '0');
+      return m + ':' + sec;
+    }
+
+    // ----- UI -----
+    const gCoins = document.getElementById('gCoins');
+    const gFlower = document.getElementById('gFlower');
+    const gStem = document.getElementById('gStem');
+    const gPot = document.getElementById('gPot');
+    const gFerts = document.getElementById('gFerts');
+    const gGrid = document.getElementById('gGrid');
+    const gShop = document.getElementById('gShop');
+    const gToast = document.getElementById('gToast');
+    let gShopTab = 'flowers';
+    let plotEls = [];
+
+    function toast(text) {
+      gToast.textContent = text;
+      gToast.classList.add('show');
+      clearTimeout(toast.timer);
+      toast.timer = setTimeout(() => gToast.classList.remove('show'), 2200);
+    }
+
+    function buildToolbar() {
+      gCoins.textContent = garden.coins;
+
+      const fill = (select, items, current) => {
+        select.innerHTML = '';
+        items.forEach(([value, label]) => {
+          const o = document.createElement('option');
+          o.value = value;
+          o.textContent = label;
+          if (String(value) === String(current)) o.selected = true;
+          select.appendChild(o);
+        });
+      };
+      fill(gFlower, garden.owned.flowers.map((i) => [i, FLOWERS[i].name]), gardenSel.flower);
+      fill(gStem, garden.owned.stems.map((k) => [k, STEMS[k].name]), gardenSel.stem);
+      fill(gPot, garden.owned.pots.map((k) => [k, POTS[k].name]), gardenSel.pot);
+      gardenSel.flower = Number(gFlower.value);
+      gardenSel.stem = gStem.value;
+      gardenSel.pot = gPot.value;
+
+      gFerts.innerHTML = '';
+      Object.entries(FERTS).forEach(([key, f]) => {
+        const b = document.createElement('button');
+        b.type = 'button';
+        b.className = 'chip' + (gardenSel.fert === key ? ' active' : '');
+        b.textContent = f.name + ' ×' + garden.ferts[key];
+        b.disabled = garden.ferts[key] < 1;
+        b.addEventListener('click', () => {
+          gardenSel.fert = gardenSel.fert === key ? null : key;
+          buildToolbar();
+          updatePlots();
+        });
+        gFerts.appendChild(b);
+      });
+    }
+
+    gFlower.addEventListener('change', () => { gardenSel.flower = Number(gFlower.value); });
+    gStem.addEventListener('change', () => { gardenSel.stem = gStem.value; });
+    gPot.addEventListener('change', () => { gardenSel.pot = gPot.value; });
+
+    function buildPlots() {
+      gGrid.innerHTML = '';
+      plotEls = [];
+      for (let i = 0; i < MAX_PLOTS; i++) {
+        const el = document.createElement('div');
+        el.className = 'plot';
+        el.innerHTML = `
+          <div class="plot-badge">Ready to harvest!</div>
+          <div class="plot-sparkles">
+            <span class="spark" style="left:8%;top:30%;animation-delay:0s">✦</span>
+            <span class="spark" style="left:88%;top:22%;animation-delay:0.3s">✦</span>
+            <span class="spark" style="left:14%;top:70%;animation-delay:0.6s">✦</span>
+            <span class="spark" style="left:84%;top:66%;animation-delay:0.9s">✦</span>
+            <span class="spark" style="left:50%;top:6%;animation-delay:1.2s">✦</span>
+            <span class="spark" style="left:46%;top:88%;animation-delay:0.45s">✦</span>
+          </div>
+          <div class="plot-art"></div>
+          <div class="plot-label"></div>`;
+        el.addEventListener('click', () => onPlotClick(i));
+        gGrid.appendChild(el);
+        plotEls.push(el);
+      }
+    }
+
+    function updatePlots() {
+      const now = Date.now();
+      plotEls.forEach((el, i) => {
+        const locked = i >= garden.unlocked;
+        const pl = garden.plots[i];
+        const art = el.querySelector('.plot-art');
+        const label = el.querySelector('.plot-label');
+        el.classList.toggle('locked', locked);
+
+        if (locked) {
+          el.classList.remove('ready', 'fert-target');
+          art.innerHTML = emptySVG;
+          label.textContent = 'Locked, buy in the Shop';
+          return;
+        }
+        if (!pl) {
+          el.classList.remove('ready', 'fert-target');
+          art.innerHTML = emptySVG;
+          label.textContent = 'Empty, tap to plant';
+          return;
+        }
+        const ready = plotReady(pl, now);
+        el.classList.toggle('ready', ready);
+        el.classList.toggle('fert-target', !ready && !!gardenSel.fert);
+        art.innerHTML = plantSVG(pl, now);
+        if (ready) {
+          label.textContent = 'Tap to harvest';
+        } else {
+          const cur = plotProgress(pl, now);
+          const pct = Math.floor((cur / GROW_MS) * 100);
+          const left = (GROW_MS - cur) / pl.speed;
+          label.textContent = FLOWERS[pl.flower].name + ' · ' + pct + '% · ' + formatTime(left);
+        }
+      });
+    }
+
+    function onPlotClick(i) {
+      if (i >= garden.unlocked) {
+        toast('Buy this plot in the Shop first');
+        return;
+      }
+      const now = Date.now();
+      const pl = garden.plots[i];
+
+      if (!pl) {
+        garden.plots[i] = {
+          flower: gardenSel.flower,
+          stem: gardenSel.stem,
+          pot: gardenSel.pot,
+          progressMs: 0,
+          lastTick: now,
+          speed: 1,
+          size: STEMS[gardenSel.stem].size
+        };
+        saveGarden();
+        updatePlots();
+        return;
+      }
+
+      if (plotReady(pl, now)) {
+        const value = Math.round((6 + FLOWERS[pl.flower].tier * 3) * STEMS[pl.stem].coin * (1 + (pl.size - 1) * 0.5));
+        garden.coins += value;
+        garden.plots[i] = null;
+        saveGarden();
+        buildToolbar();
+        updatePlots();
+        toast('Harvested! +' + value + ' coins');
+        return;
+      }
+
+      if (gardenSel.fert) {
+        const key = gardenSel.fert;
+        if (garden.ferts[key] < 1) { gardenSel.fert = null; buildToolbar(); return; }
+        const f = FERTS[key];
+        pl.progressMs = plotProgress(pl, now);
+        pl.lastTick = now;
+        if (f.speed) pl.speed *= f.speed;
+        if (f.size) pl.size *= f.size;
+        garden.ferts[key] -= 1;
+        if (garden.ferts[key] < 1) gardenSel.fert = null;
+        saveGarden();
+        buildToolbar();
+        updatePlots();
+        toast(f.name + ' applied!');
+        return;
+      }
+
+      toast('Still growing, pick a fertilizer to speed it up');
+    }
+
+    // ----- Shop -----
+    function buyItem(price, onOk) {
+      if (garden.coins < price) { toast('Not enough coins'); return false; }
+      garden.coins -= price;
+      onOk();
+      saveGarden();
+      buildToolbar();
+      renderShop();
+      return true;
+    }
+
+    function shopCard(swatchColor, name, detail, buttonText, disabled, onClick) {
+      const card = document.createElement('div');
+      card.className = 'shop-item';
+      if (swatchColor) {
+        const sw = document.createElement('span');
+        sw.className = 'shop-swatch';
+        sw.style.background = swatchColor;
+        card.appendChild(sw);
+      }
+      const n = document.createElement('strong');
+      n.textContent = name;
+      const d = document.createElement('small');
+      d.textContent = detail;
+      const b = document.createElement('button');
+      b.type = 'button';
+      b.className = 'mini';
+      b.textContent = buttonText;
+      b.disabled = disabled;
+      b.addEventListener('click', onClick);
+      card.append(n, d, b);
+      return card;
+    }
+
+    function renderShop() {
+      gShop.innerHTML = '';
+      document.querySelectorAll('#gTabs .chip').forEach((b) => b.classList.toggle('active', b.dataset.tab === gShopTab));
+
+      if (gShopTab === 'flowers') {
+        FLOWERS.forEach((f, i) => {
+          const owned = garden.owned.flowers.includes(i);
+          gShop.appendChild(shopCard(f.color, f.name,
+            owned ? 'Owned' : f.price + ' coins',
+            owned ? 'Owned' : 'Buy', owned || garden.coins < f.price,
+            () => buyItem(f.price, () => garden.owned.flowers.push(i))));
+        });
+      } else if (gShopTab === 'stems') {
+        Object.entries(STEMS).forEach(([key, st]) => {
+          const owned = garden.owned.stems.includes(key);
+          gShop.appendChild(shopCard(st.color, st.name,
+            owned ? 'Owned' : st.price + ' coins · ' + st.size + '× size · ' + st.coin + '× coins',
+            owned ? 'Owned' : 'Buy', owned || garden.coins < st.price,
+            () => buyItem(st.price, () => garden.owned.stems.push(key))));
+        });
+      } else if (gShopTab === 'pots') {
+        Object.entries(POTS).forEach(([key, pot]) => {
+          const owned = garden.owned.pots.includes(key);
+          gShop.appendChild(shopCard(pot.color, pot.name,
+            owned ? 'Owned' : pot.price + ' coins',
+            owned ? 'Owned' : 'Buy', owned || garden.coins < pot.price,
+            () => buyItem(pot.price, () => garden.owned.pots.push(key))));
+        });
+      } else if (gShopTab === 'ferts') {
+        Object.entries(FERTS).forEach(([key, f]) => {
+          const detail = (f.speed ? f.speed + '× growth' : f.size + '× bigger') + ' · you have ' + garden.ferts[key];
+          gShop.appendChild(shopCard(null, f.name, f.price + ' coins · ' + detail, 'Buy 1', garden.coins < f.price,
+            () => buyItem(f.price, () => { garden.ferts[key] += 1; })));
+        });
+      } else if (gShopTab === 'plots') {
+        const maxed = garden.unlocked >= MAX_PLOTS;
+        const cost = 60 * (garden.unlocked - 2);
+        gShop.appendChild(shopCard(null, 'Extra plot',
+          maxed ? 'All ' + MAX_PLOTS + ' plots unlocked' : garden.unlocked + ' of ' + MAX_PLOTS + ' unlocked · ' + cost + ' coins',
+          maxed ? 'Maxed' : 'Buy', maxed || garden.coins < cost,
+          () => buyItem(cost, () => { garden.unlocked += 1; updatePlots(); })));
+      }
+    }
+
+    document.querySelectorAll('#gTabs .chip').forEach((b) => {
+      b.addEventListener('click', () => {
+        gShopTab = b.dataset.tab;
+        renderShop();
+      });
+    });
+
+    // Refresh the plots once a second; growth is calculated from timestamps,
+    // so a plant keeps growing while the page is closed
+    setInterval(() => {
+      if (!gardenView.hidden) updatePlots();
+    }, 1000);
+
+    buildPlots();
+    buildToolbar();
+    renderShop();
+    updatePlots();
 
 // ---------- Sequencer ----------
     const INSTRUMENTS = [
