@@ -1116,6 +1116,31 @@
       .garden-grid { grid-template-columns: repeat(2, 1fr); }
     }
 
+    /* Kaiko preview play button */
+    .play-btn {
+      position: relative;
+      z-index: 3;
+      flex-shrink: 0;
+      width: 56px;
+      height: 56px;
+      border-radius: 50%;
+      border: none;
+      cursor: pointer;
+      background: linear-gradient(135deg, var(--accent-300), var(--accent-500));
+      box-shadow: 0 8px 22px rgba(var(--accent-rgb), 0.45);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      transition: transform 0.35s var(--ease), box-shadow 0.35s var(--ease);
+    }
+    .play-btn svg { width: 24px; height: 24px; fill: var(--btn-text); margin-left: 3px; }
+    .play-btn.playing svg { margin-left: 0; }
+    .play-btn:hover { transform: scale(1.08); box-shadow: 0 12px 28px rgba(var(--accent-rgb), 0.55); }
+    .play-btn:active { transform: scale(0.94); }
+    .play-btn.playing { animation: readyPulse 1.6s ease-in-out infinite; }
+    .kaiko-row { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-top: 12px; }
+    .kaiko-status { font-size: 0.85rem; color: var(--muted); margin: 0; }
+
     /* Pattern option chips */
     .chip-options { display: flex; flex-wrap: wrap; align-items: flex-start; gap: 10px; margin-top: 18px; }
     .chip {
@@ -1212,6 +1237,20 @@
         <p>Projects, or something.</p>
       </div>
       <div class="projects-grid">
+        <article class="card reveal">
+          <div class="cover"></div>
+          <div class="card-body">
+            <span class="year">Upcoming</span>
+            <h3>Kaiko</h3>
+            <p>My upcoming project, uses much better FX and instruments this time!!!!!</p>
+            <div class="kaiko-row">
+              <p class="kaiko-status" id="kaikoStatus">Press play to hear the preview.</p>
+              <button class="play-btn" id="kaikoPlay" type="button" aria-label="Play Kaiko preview">
+                <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5v14l11-7z"/></svg>
+              </button>
+            </div>
+          </div>
+        </article>
         <article class="card reveal">
           <div class="cover"><span class="cover-icon">🎼</span></div>
           <div class="card-body">
@@ -2864,6 +2903,49 @@
     renderShop();
     updatePlots();
     updateRestockNote();
+
+// ---------- Kaiko preview ----------
+    const kaikoBtn = document.getElementById('kaikoPlay');
+    const kaikoStatus = document.getElementById('kaikoStatus');
+    const PLAY_ICON = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5v14l11-7z"/></svg>';
+    const PAUSE_ICON = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 5h4v14H6zM14 5h4v14h-4z"/></svg>';
+    let kaikoAudio = null;
+
+    function setKaikoPlaying(playing) {
+      kaikoBtn.innerHTML = playing ? PAUSE_ICON : PLAY_ICON;
+      kaikoBtn.classList.toggle('playing', playing);
+      kaikoBtn.setAttribute('aria-label', playing ? 'Pause Kaiko preview' : 'Play Kaiko preview');
+    }
+
+    kaikoBtn.addEventListener('click', () => {
+      if (!kaikoAudio) {
+        kaikoAudio = new Audio('Kaiko_(PREVIEW).mp3');
+        kaikoAudio.addEventListener('ended', () => {
+          setKaikoPlaying(false);
+          kaikoStatus.textContent = 'Preview finished.';
+        });
+        kaikoAudio.addEventListener('error', () => {
+          setKaikoPlaying(false);
+          kaikoStatus.textContent = 'The preview is not available yet.';
+        });
+      }
+
+      if (kaikoAudio.paused) {
+        kaikoAudio.play()
+          .then(() => {
+            setKaikoPlaying(true);
+            kaikoStatus.textContent = 'Now playing: Kaiko preview';
+          })
+          .catch(() => {
+            setKaikoPlaying(false);
+            kaikoStatus.textContent = 'The preview is not available yet.';
+          });
+      } else {
+        kaikoAudio.pause();
+        setKaikoPlaying(false);
+        kaikoStatus.textContent = 'Paused.';
+      }
+    });
 
 // ---------- Sequencer ----------
     const INSTRUMENTS = [
