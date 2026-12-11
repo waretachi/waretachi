@@ -1138,6 +1138,7 @@
     .play-btn:hover { transform: scale(1.08); box-shadow: 0 12px 28px rgba(var(--accent-rgb), 0.55); }
     .play-btn:active { transform: scale(0.94); }
     .play-btn.playing { animation: readyPulse 1.6s ease-in-out infinite; }
+    .kaiko-icon { font-size: 3.5rem; position: relative; z-index: 1; }
     .kaiko-row { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-top: 12px; }
     .kaiko-status { font-size: 0.85rem; color: var(--muted); margin: 0; }
 
@@ -1238,8 +1239,7 @@
       </div>
       <div class="projects-grid">
         <article class="card reveal">
-          <div class="cover"><span class="cover-icon">🎵</span></div>
-          <div class="cover"></div>
+          <div class="cover"><span class="kaiko-icon" aria-hidden="true">🎵</span></div>
           <div class="card-body">
             <span class="year">Upcoming</span>
             <h3>Kaiko</h3>
